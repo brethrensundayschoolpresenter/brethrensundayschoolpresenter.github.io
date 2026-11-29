@@ -251,7 +251,7 @@ function vHymn(n) {
   const asis = h.slides.every(s => !s.label);   // no ق/1 labels = keep every slide exactly like the ppt (repeats too)
   h.slides.forEach(s => {
     const key = s.lines.join('\n'); if (!asis && !s.part && seen.has(key)) return; seen.add(key);   // a repeated whole verse/chorus shows once; the rest of a verse (part) always shows
-    const cont = (s.part && (!s.label || s.label === prevLab)) || (s.label && s.label === prevLab); prevLab = s.label;   // 2nd slide of the same verse/chorus: no new tag (a part after a skipped repeat keeps its العدد tag)
+    const cont = (s.part && (!s.label || s.label === prevLab)) || (s.label && s.label === prevLab); prevLab = s.label;   // 2nd slide of the same verse/chorus: no new tag
     if (s.rep) prevLab = null;   // rep: a part repeated in every verse (data flag, set per hymn): no العدد tag, the next part gets it
     const tag = cont || s.rep ? '' : s.label === 'ق' ? 'القرار' : s.label ? 'العدد ' + arD(s.label) : '';
     lyr += `<div class="vb ${(cont ? k - 1 : k++) % 2 ? 'bl' : 'w'}">${tag ? `<div><span class="tag">${tag}</span></div>` : ''}${s.lines.map(esc).join('<br>')}</div>`;
@@ -1004,7 +1004,7 @@ function loadBible() {
 }
 
 // ---------- updates: same hymn data the desktop app gets (content.json on GitHub) ----------
-const DATA_VERSION = 58;
+const DATA_VERSION = 59;
 const RAW = 'https://raw.githubusercontent.com/brethrensundayschoolpresenter/brethren-sunday-school-presenter/main/renderer/data/';
 async function sha256(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 let lastCheck = 0;
