@@ -252,7 +252,8 @@ function vHymn(n) {
   h.slides.forEach(s => {
     const key = s.lines.join('\n'); if (!asis && !s.part && seen.has(key)) return; seen.add(key);   // a repeated whole verse/chorus shows once; the rest of a verse (part) always shows
     const cont = (s.part && (!s.label || s.label === prevLab)) || (s.label && s.label === prevLab); prevLab = s.label;   // 2nd slide of the same verse/chorus: no new tag (a part after a skipped repeat keeps its العدد tag)
-    const tag = cont ? '' : s.label === 'ق' ? 'القرار' : s.label ? 'العدد ' + arD(s.label) : '';
+    if (s.rep) prevLab = null;   // rep: a part repeated in every verse (data flag, set per hymn): no العدد tag, the next part gets it
+    const tag = cont || s.rep ? '' : s.label === 'ق' ? 'القرار' : s.label ? 'العدد ' + arD(s.label) : '';
     lyr += `<div class="vb ${(cont ? k - 1 : k++) % 2 ? 'bl' : 'w'}">${tag ? `<div><span class="tag">${tag}</span></div>` : ''}${s.lines.map(esc).join('<br>')}</div>`;
   });
   $('main').innerHTML = `<div class="ht"><span class="hl">${esc(h.title)}</span></div>`
