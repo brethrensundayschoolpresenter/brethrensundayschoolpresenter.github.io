@@ -130,9 +130,10 @@ function pendingNotes() {
 // popup after an update (opens by itself, once):
 //  new hymns -> «ترنيمة جديدة اتضافت» + the names (tap = open it); only fixes -> «الترانيم اتحدّثت» + the notes
 // «البرنامج اتحدّث»: bump APPV + APP_NEWS when the web app itself gets something new
-const APPV = 10;   // 10 = Key in the shared فرصة + «افتحها هنا» + ≡ drag (28 Nov)
-const APP_NEWS = ['لو حضّرت فرصة وعايز تبعتها للي بيعزف معاك: دوس «شير الفرصة كتابة»، وهيتكتب الـKey جنب اسم كل ترنيمة ليها Key.', 'ولو حد بعتلك فرصة على الواتساب (رسالة أو ملف): افتح «فرصي» ودوس «افتحها هنا»، وهتنزل عندك بالترانيم والشواهد بنفس الترتيب.', 'وترتيب الفرصة بقى أسهل: امسك ≡ واسحب الترنيمة لمكانها.'];
-const APP_LINK = ['#/f', 'افتح «فرصي»'];
+const APPV = 11;   // 11 = desktop 1.0.22 out («update the church computer» box) + smarter search (Dec 2026)
+const APP_NEWS = ['البحث بقى أشطر: لو غلطت في حرف وانت بتكتب اسم الترنيمة، هيلاقيها برضه.'];
+const APP_LINK = null;
+const APP_PC = '<div class="upd-k upd-pc"><b>لو بتعرض الترانيم على كمبيوتر الكنيسة</b>حدّث البرنامج هناك: افتحه وهو على النت، ودوس «نسخة جديدة – نزّلها».<br>النسخة الجديدة فيها بحث أشطر، و«فرصي» أسهل، وتقدر تفتح فيها الفرصة اللي حضّرتها على الموبايل.</div>';
 // new Keys since the last popup («Keys جديدة اتضافت»); first run just remembers what's there
 function newKeys() {
   let seen = null; try { seen = JSON.parse(localStorage.getItem('ssw_keys_seen') || 'null'); } catch (e) {}
@@ -141,6 +142,8 @@ function newKeys() {
   const S = new Set(seen);
   return cur.filter(n => !S.has(n)).map(n => H.find(h => String(h.num) === n)).filter(Boolean);
 }
+// a round milestone reads better: 601 → «أكتر من ٦٠٠»
+const kyCount = () => { const n = Object.keys(KY).length; return n >= 600 ? 'أكتر من ' + arD(Math.floor(n / 100) * 100) : arD(n); };
 const appNewsDue = () => +(localStorage.getItem('ssw_appv') || 0) < APPV;
 function newHymnsHTML() {
   const n = seenCount(), nw = H.length > n ? H.slice(n) : [];
@@ -152,9 +155,9 @@ function newHymnsHTML() {
   return `<div class="upd-card"><div class="upd-ic"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="#111" d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/><path fill="#111" d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg></div><h3>${title}</h3>`
     + nw.map(h => `<a class="upd-h" href="#/h/${h.num}" onclick="closeNews()">«${esc(h.title)}» <span>افتحها ‹</span></a>`).join('')
     + (notes.length ? `<ul>${notes.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '')
-    + (app.length ? `<div class="upd-kk">${nk.length ? `اتضاف الـ<bdi>Key</bdi> لـ ${arD(nk.length)} ترنيمة جديدة، وبقى عندنا ${arD(Object.keys(KY).length)} ترنيمة ليها <bdi>Key</bdi>.` : `بقى عندنا ${arD(Object.keys(KY).length)} ترنيمة ليها <bdi>Key</bdi>.`}<br><span>بنشكر الرب لأجل الشباب اللي تعبوا في تحضيرهم.</span></div>`   // the Keys line first, small; the app news keeps the yellow box
-      + `${nw.length || notes.length ? '<b>جديد في البرنامج:</b>' : ''}<div class="upd-k">${esc(app[0])}</div>${app.length > 1 ? `<ul>${app.slice(1).map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}<a class="upd-h" href="${APP_LINK[0]}" onclick="closeNews()">${APP_LINK[1]} <span>‹</span></a>`
-    : nk.length ? `<div class="upd-k">${nk.length ? `اتضاف الـ<bdi>Key</bdi> لـ ${arD(nk.length)} ترنيمة جديدة، وبقى عندنا ${arD(Object.keys(KY).length)} ترنيمة ليها <bdi>Key</bdi>.` : `بقى عندنا ${arD(Object.keys(KY).length)} ترنيمة ليها <bdi>Key</bdi>.`}<br><span>بنشكر الرب لأجل الشباب اللي تعبوا في تحضيرهم.</span></div>` : '')
+    + (app.length ? `${nw.length || notes.length ? '<b>جديد في البرنامج:</b>' : ''}${APP_PC}`   // the «update the church computer» box first
+      + `<ul class="upd-ul"><li>بقى عندنا <bdi>Keys</bdi> لـ${kyCount()} ترنيمة.<br><span class="upd-th">بنشكر الرب لأجل الشباب اللي تعبوا في تحضيرهم.</span></li>${app.map(t => `<li>${esc(t)}</li>`).join('')}</ul>${APP_LINK ? `<a class="upd-h" href="${APP_LINK[0]}" onclick="closeNews()">${APP_LINK[1]} <span>‹</span></a>` : ''}`
+    : nk.length ? `<div class="upd-k">${nk.length ? `اتضاف الـ<bdi>Key</bdi> لـ ${arD(nk.length)} ترنيمة جديدة، وبقى عندنا ${kyCount()} ترنيمة ليها <bdi>Key</bdi>.` : `بقى عندنا ${kyCount()} ترنيمة ليها <bdi>Key</bdi>.`}<br><span>بنشكر الرب لأجل الشباب اللي تعبوا في تحضيرهم.</span></div>` : '')
     + `<button class="upd-ok" onclick="closeNews()">تمام</button></div>`;
 }
 function markNewsSeen() {
@@ -227,6 +230,10 @@ function vHymns() {
       + alphaHTML(HV.map(h => h.num));
     recentBind(); if ($('mkapp')) $('mkapp').onclick = mkAppSheet;
     return;
+  }
+  { // one or two letters: the hymns whose name starts with them (same order as the full list), not «مالقيتش»
+    const qn = KE.norm(q);
+    if (qn && qn.replace(/ /g, '').length <= 2 && /^[\u0621-\u064A ]+$/.test(qn)) { const nums = HV.filter(h => KE.norm(h.title).startsWith(qn)).map(h => h.num); if (nums.length) { m.innerHTML = alphaHTML(nums); return; } }
   }
   const seen = new Set(), tit = KE.searchTitles(q, 15), frag = KE.searchFragments(q, 60), res = KE.searchHymnText(q, 60);
   let out = '';

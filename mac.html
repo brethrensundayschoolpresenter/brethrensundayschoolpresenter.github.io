@@ -125,8 +125,8 @@ bdi{font-weight:700}
 <script>
 // which Mac? the app tells us (#mac-arm64 / #mac-x64); Chrome / Edge tell us too. Not sure (e.g. Safari) = the universal copy, which works on every Mac.
 // An Apple Silicon copy is only given when we are SURE it is Apple Silicon (the Intel copy would still run there; the opposite would not).
-// 30 Nov 2026: the Apple Silicon copy of 1.0.21 is not signed («damaged» on M1/M2) — every Apple Silicon Mac gets the universal copy until a signed one is out.
-const ARM_OK = false;
+// Apple Silicon copy: signed (ad-hoc) since 1.0.22. ARM_OK = false sends Apple Silicon Macs to the universal copy (1.0.21 had an unsigned one = «damaged»).
+const ARM_OK = true;
 async function macArch() {
   if (location.hash === '#mac-arm64') return ARM_OK ? 'AppleSilicon' : '';
   if (location.hash === '#mac-x64') return 'Intel';
