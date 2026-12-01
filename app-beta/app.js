@@ -289,16 +289,8 @@ async function shareHymn(n) {
   const asis = h.slides.every(s => !s.label);
   const words = h.slides.filter(s => { const k = s.lines.join('\n'); if (!asis && seen.has(k)) return false; seen.add(k); return true; }).map(s => s.lines.join('\n')).join('\n\n');
   const txt = `${h.title}\n\n${words}` + (d ? `\n\nفكرة الترنيمة: ${d.i}\nقصة مقترحة: ${d.s[0]}` : '');
-  // BETA: choose text or link
-  const link = 'https://brethrensundayschoolpresenter.github.io/app/#/h/' + n;
-  const first = (h.slides[0] && h.slides[0].lines[0]) || '';
-  const ltxt = `ترنيمة «${h.title}»` + (first && first !== h.title ? `\n${first}…` : '') + `\n\nافتحها في برنامج ترانيم مدارس الأحد:\n${link}`;
-  const send = async t => { closeSheet(); try { if (navigator.share) { await navigator.share({ text: t }); return; } } catch (e) { return; } try { await navigator.clipboard.writeText(t); toast('اتنسخت — الصقها في الواتساب'); } catch (e) { toast('مش قادر أنسخ هنا'); } };
-  const s = openSheet(`<h3>تبعت الترنيمة إزاي؟</h3>
-    <button class="it" data-sh="t" style="display:block;width:100%;text-align:right"><div class="t">ابعت الكلام</div><div class="s">الكلام كله مكتوب في الرسالة، يتقري من غير البرنامج</div></button>
-    <button class="it" data-sh="l" style="display:block;width:100%;text-align:right"><div class="t">ابعت لينك الترنيمة</div><div class="s">اللي يدوس عليه تفتح عنده الترنيمة في البرنامج</div></button>`);
-  s.querySelector('[data-sh="t"]').onclick = () => send(txt);
-  s.querySelector('[data-sh="l"]').onclick = () => send(ltxt);
+  try { if (navigator.share) { await navigator.share({ title: h.title, text: txt }); return; } } catch (e) { return; }
+  try { await navigator.clipboard.writeText(txt); toast('الترنيمة اتنسخت'); } catch (e) { toast('مش قادر أنسخ هنا'); }
 }
 function openPassage(p, fromHymn) { NAV.from = fromHymn; location.hash = `#/b/${p.b}/${p.c}/${p.v}-${p.v2}`; }
 
