@@ -289,7 +289,7 @@ async function shareHymn(n) {
   const asis = h.slides.every(s => !s.label);
   const words = h.slides.filter(s => { const k = s.lines.join('\n'); if (!asis && seen.has(k)) return false; seen.add(k); return true; }).map(s => s.lines.join('\n')).join('\n\n');
   const txt = `${h.title}\n\n${words}` + (d ? `\n\nفكرة الترنيمة: ${d.i}\nقصة مقترحة: ${d.s[0]}` : '');
-  // BETA: fixed footer = where to get the app (download page opens the Home Screen steps with pictures)
+  // footer: where to get the app (the download page opens the Home Screen steps with pictures)
   const txtF = txt + '\n\n———\nمن برنامج ترانيم مدارس الأحد، كل الترانيم والآيات على موبايلك ومن غير نت:\nhttps://brethrensundayschoolpresenter.github.io/#add';
   try { if (navigator.share) { await navigator.share({ title: h.title, text: txtF }); return; } } catch (e) { return; }
   try { await navigator.clipboard.writeText(txtF); toast('الترنيمة اتنسخت'); } catch (e) { toast('مش قادر أنسخ هنا'); }
