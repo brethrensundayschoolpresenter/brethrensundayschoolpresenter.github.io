@@ -143,7 +143,7 @@ function newKeys() {
   return cur.filter(n => !S.has(n)).map(n => H.find(h => String(h.num) === n)).filter(Boolean);
 }
 // a round milestone reads better: 601 → «أكتر من ٦٠٠»
-const kyCount = () => { const n = Object.keys(KY).length; return n >= 600 ? 'أكتر من ' + arD(Math.floor(n / 100) * 100) : arD(n); };
+const kyCount = () => arD(Object.keys(KY).length);   // actual number (Shady 2 Dec)
 const appNewsDue = () => +(localStorage.getItem('ssw_appv') || 0) < APPV;
 function newHymnsHTML() {
   const n = seenCount(), nw = H.length > n ? H.slice(n) : [];
