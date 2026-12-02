@@ -475,8 +475,8 @@ function showInstall() {
   const inApp = /FBAN|FBAV|Instagram|Line\/|; wv\)|WhatsApp/i.test(navigator.userAgent) || (ios && !/Safari/i.test(navigator.userAgent));
   const d = document.createElement('div'); d.className = 'upd-pop'; d.id = 'updPop';
   d.innerHTML = `<div class="upd-card"><div class="upd-ic"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="#111" stroke-width="2.2"/><path d="M12 7v7m-3-3 3 3 3-3" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-    <h3 style="text-align:center;margin:0 0 8px;font-size:21px">البرنامج مش متثبّت على موبايلك</h3>
-    <div class="upd-kk" style="font-size:15px;margin-bottom:6px">ثبّته كبرنامج على الشاشة الرئيسية:</div>
+    <h3 style="text-align:center;margin:0 0 8px;font-size:21px">ثبّت البرنامج على موبايلك</h3>
+    <div class="upd-kk" style="font-size:15px;margin-bottom:6px">وخلّيه أيقونة على الشاشة الرئيسية:</div>
     <ul class="upd-ul" style="margin-top:0!important"><li>بيفتح أسرع من أيقونة زي أي برنامج</li><li>بيشتغل من غير نت</li><li>الشاشة كلها للترنيمة من غير شريط المتصفح</li></ul>
     ${inApp ? `<div class="upd-k" style="font-size:14.5px">إنت فاتحه من جوه برنامج تاني (زي الواتساب)، ومن هنا مينفعش يتثبّت. انسخ اللينك والصقه في ${ios ? 'Safari' : 'Chrome'}.</div>` : ''}
     ${inApp ? '<button class="upd-ok" id="instCopy">انسخ اللينك</button><a class="upd-h" href="../#add" style="margin-top:8px">شوف الخطوات بالصور <span>‹</span></a>'
