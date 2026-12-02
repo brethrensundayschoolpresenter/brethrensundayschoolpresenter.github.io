@@ -478,13 +478,21 @@ function showInstall() {
     <h3 style="text-align:center;margin:0 0 8px;font-size:21px">البرنامج مش متثبّت على موبايلك</h3>
     <div class="upd-kk" style="font-size:15px;margin-bottom:6px">ثبّته كبرنامج على الشاشة الرئيسية:</div>
     <ul class="upd-ul" style="margin-top:0!important"><li>بيفتح أسرع من أيقونة زي أي برنامج</li><li>بيشتغل من غير نت</li><li>الشاشة كلها للترنيمة من غير شريط المتصفح</li></ul>
-    ${inApp ? `<div class="upd-k" style="font-size:14.5px">إنت فاتحه من جوه برنامج تاني (زي الواتساب)، ومن هنا مينفعش يتثبّت. افتحه في ${ios ? 'Safari' : 'Chrome'} الأول.</div>` : ''}
-    ${A2HS && !inApp ? '<button class="upd-ok" id="instNow">ثبّته دلوقتي</button><a class="upd-h" href="../#add" style="margin-top:8px">شوف الخطوات بالصور <span>‹</span></a>' : '<a class="upd-ok" href="../#add" style="display:block;text-align:center;text-decoration:none;color:#111">شوف الخطوات بالصور</a>'}
+    ${inApp ? `<div class="upd-k" style="font-size:14.5px">إنت فاتحه من جوه برنامج تاني (زي الواتساب)، ومن هنا مينفعش يتثبّت. انسخ اللينك والصقه في ${ios ? 'Safari' : 'Chrome'}.</div>` : ''}
+    ${inApp ? '<button class="upd-ok" id="instCopy">انسخ اللينك</button><a class="upd-h" href="../#add" style="margin-top:8px">شوف الخطوات بالصور <span>‹</span></a>'
+      : A2HS ? '<button class="upd-ok" id="instNow">ثبّته دلوقتي</button><a class="upd-h" href="../#add" style="margin-top:8px">شوف الخطوات بالصور <span>‹</span></a>'
+      : '<a class="upd-ok" href="../#add" style="display:block;text-align:center;text-decoration:none;color:#111">شوف الخطوات بالصور</a>'}
     <button id="instLater" style="display:block;margin:10px auto 0;background:none;border:0;color:var(--mut);font-weight:700;font-size:15px;text-decoration:underline">بعدين</button></div>`;
   const close = () => { const p = $('updPop'); if (p) p.remove(); };
   d.addEventListener('click', e => { if (e.target === d) close(); });
   document.body.appendChild(d);
   $('instLater').onclick = close;
+  if ($('instCopy')) $('instCopy').onclick = () => {
+    const u = 'https://brethrensundayschoolpresenter.github.io/app/';
+    const ok = () => { $('instCopy').textContent = 'اتنسخ ✓'; toast('اتنسخ — افتح ' + (ios ? 'Safari' : 'Chrome') + ' والصقه فوق'); };
+    const old = () => { try { const t = document.createElement('textarea'); t.value = u; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); ok(); } catch (e) { toast(u); } };
+    try { navigator.clipboard.writeText(u).then(ok, old); } catch (e) { old(); }
+  };
   if ($('instNow')) $('instNow').onclick = async () => { try { A2HS.prompt(); const r = await A2HS.userChoice; A2HS = null; close(); if (r && r.outcome === 'accepted') toast('اتثبّت — افتحه من الأيقونة'); } catch (e) { close(); } };
 }
 function mkAppSheet() {
