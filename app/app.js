@@ -192,7 +192,7 @@ function showNews() {
     return;
   }
   if (APPV === 7 && appNewsDue() && window.cloudSignedIn && cloudSignedIn()) { try { localStorage.setItem('ssw_appv', APPV); } catch (e) {} }   // already signed in: nothing to announce
-  const h = newHymnsHTML(); if (!h) return;
+  const h = newHymnsHTML(); if (!h) { showInstall(); return; }
   const d = document.createElement('div'); d.className = 'upd-pop'; d.id = 'updPop'; d.innerHTML = h;
   d.addEventListener('click', e => { if (e.target === d) closeNews(); });
   document.body.appendChild(d);
@@ -466,6 +466,35 @@ function vFav() {
 const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isPhone = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
 let A2HS = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); A2HS = e; });
+// «البرنامج مش متثبّت» popup — phones in the browser only, at most once a day, never on top of another popup
+function showInstall() {
+  if (isApp() || !isPhone() || $('updPop') || document.querySelector('.sheet') || reloading) return;
+  const day = new Date().toLocaleDateString('en-CA'), K = 'ssw_inst_day';
+  try { if (localStorage.getItem(K) === day) return; localStorage.setItem(K, day); } catch (e) { return; }
+  const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+  const inApp = /FBAN|FBAV|Instagram|Line\/|; wv\)|WhatsApp/i.test(navigator.userAgent) || (ios && !/Safari/i.test(navigator.userAgent));
+  const d = document.createElement('div'); d.className = 'upd-pop'; d.id = 'updPop';
+  d.innerHTML = `<div class="upd-card"><div class="upd-ic"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="#111" stroke-width="2.2"/><path d="M12 7v7m-3-3 3 3 3-3" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h3 style="text-align:center;margin:0 0 8px;font-size:21px">البرنامج مش متثبّت على موبايلك</h3>
+    <div class="upd-kk" style="font-size:15px;margin-bottom:6px">ثبّته كبرنامج على الشاشة الرئيسية:</div>
+    <ul class="upd-ul" style="margin-top:0!important"><li>بيفتح أسرع من أيقونة زي أي برنامج</li><li>بيشتغل من غير نت</li><li>الشاشة كلها للترنيمة من غير شريط المتصفح</li></ul>
+    ${inApp ? `<div class="upd-k" style="font-size:14.5px">إنت فاتحه من جوه برنامج تاني (زي الواتساب)، ومن هنا مينفعش يتثبّت. انسخ اللينك والصقه في ${ios ? 'Safari' : 'Chrome'}.</div>` : ''}
+    ${inApp ? '<button class="upd-ok" id="instCopy">انسخ اللينك</button><a class="upd-h" href="../#add" style="margin-top:8px">شوف الخطوات بالصور <span>‹</span></a>'
+      : A2HS ? '<button class="upd-ok" id="instNow">ثبّته دلوقتي</button><a class="upd-h" href="../#add" style="margin-top:8px">شوف الخطوات بالصور <span>‹</span></a>'
+      : '<a class="upd-ok" href="../#add" style="display:block;text-align:center;text-decoration:none;color:#111">شوف الخطوات بالصور</a>'}
+    <button id="instLater" style="display:block;margin:10px auto 0;background:none;border:0;color:var(--mut);font-weight:700;font-size:15px;text-decoration:underline">بعدين</button></div>`;
+  const close = () => { const p = $('updPop'); if (p) p.remove(); };
+  d.addEventListener('click', e => { if (e.target === d) close(); });
+  document.body.appendChild(d);
+  $('instLater').onclick = close;
+  if ($('instCopy')) $('instCopy').onclick = () => {
+    const u = 'https://brethrensundayschoolpresenter.github.io/app/';
+    const ok = () => { $('instCopy').textContent = 'اتنسخ ✓'; toast('اتنسخ — افتح ' + (ios ? 'Safari' : 'Chrome') + ' والصقه فوق'); };
+    const old = () => { try { const t = document.createElement('textarea'); t.value = u; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); ok(); } catch (e) { toast(u); } };
+    try { navigator.clipboard.writeText(u).then(ok, old); } catch (e) { old(); }
+  };
+  if ($('instNow')) $('instNow').onclick = async () => { try { A2HS.prompt(); const r = await A2HS.userChoice; A2HS = null; close(); if (r && r.outcome === 'accepted') toast('اتثبّت — افتحه من الأيقونة'); } catch (e) { close(); } };
+}
 function mkAppSheet() {
   const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
   const inApp = /FBAN|FBAV|Instagram|Line\/|; wv\)/i.test(navigator.userAgent) || (ios && !/Safari/i.test(navigator.userAgent));

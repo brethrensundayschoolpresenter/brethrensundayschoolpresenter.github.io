@@ -466,10 +466,10 @@ function vFav() {
 const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isPhone = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
 let A2HS = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); A2HS = e; });
-// BETA: «البرنامج مش متثبّت» popup — phones in the browser only, at most once a day, never on top of another popup
+// «البرنامج مش متثبّت» popup — phones in the browser only, at most once a day, never on top of another popup
 function showInstall() {
   if (isApp() || !isPhone() || $('updPop') || document.querySelector('.sheet') || reloading) return;
-  const day = new Date().toLocaleDateString('en-CA'), K = 'sswb_inst_day';
+  const day = new Date().toLocaleDateString('en-CA'), K = 'ssw_inst_day';
   try { if (localStorage.getItem(K) === day) return; localStorage.setItem(K, day); } catch (e) { return; }
   const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
   const inApp = /FBAN|FBAV|Instagram|Line\/|; wv\)|WhatsApp/i.test(navigator.userAgent) || (ios && !/Safari/i.test(navigator.userAgent));
