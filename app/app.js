@@ -663,7 +663,7 @@ function vForsaList() {
   setTab('forsa'); homeBar('حضّر فرصتك: ترانيم وشواهد وملاحظات'); showSearch(false);
   const t = todayStr(), all = fSort(), up = all.filter(f => f.date >= t).reverse(), past = all.filter(f => f.date < t);
   const row = f => { const w = whenTxt(f.date); return swRow(`<a class="it fl" href="#/f/${f.id}"><div class="t">${esc(fName(f))}${w ? `<span class="badge">${w}</span>` : ''}</div><div class="s">${esc(fDate(f.date))}${f.place ? ' · ' + esc(f.place) : ''} · ${countTxt(f)}</div></a>`, [['dup', 'نسخة', f.id], ['del', 'امسح', f.id]]); };
-  $('main').innerHTML = `<button class="newf" id="nf">${ICF.plus.replace('<svg', '<svg style="width:22px;height:22px;stroke:#111;fill:none;stroke-width:2.6;stroke-linecap:round"')} فرصة جديدة</button><div class="impw"><b>حد بعتلك فرصة على الواتساب؟</b><button class="impf" id="imf">افتحها هنا</button><small>لو حد بعتلك فرصة (رسالة أو ملف)، دوس هنا، وهتنزل عندك في «فرصي» بالترانيم والشواهد بنفس الترتيب.</small></div>`
+  $('main').innerHTML = `<button class="newf" id="nf">${ICF.plus.replace('<svg', '<svg style="width:22px;height:22px;stroke:#111;fill:none;stroke-width:2.6;stroke-linecap:round"')} فرصة جديدة</button><div class="impw"><b>فرصة اتبعتتلك أو كتبتها بإيدك؟</b><button class="impf" id="imf">حطها هنا</button><small>الزق رسالة الفرصة اللي اتبعتتلك، أو اكتب أسماء الترانيم والشواهد بإيدك، والبرنامج هيلاقيهم.</small></div>`
     + (FR.length ? '' : `<div class="hint">اعمل فرصة، وضيف ليها الترانيم والشواهد اللي هتستخدمها، واكتب ملاحظاتك. الفرص كلها بتفضل متسجلة هنا بتاريخها.</div>`)
     + (up.length ? `<div class="sec">الفرص الجاية</div>${up.map(row).join('')}` : '')
     + (past.length ? `<div class="sec">الفرص اللي فاتت</div>${past.map(row).join('')}` : '')
@@ -894,9 +894,9 @@ async function shareForsa(f) {
 }
 // «استورد فرصة»: someone sent a فرصة on WhatsApp («شارك» text from this app) → paste it here → it becomes a NEW فرصة on this phone
 function importSheet() {
-  openSheet(`<div class="ht" style="margin:0 0 8px"><span class="hl">افتح فرصة اتبعتتلك</span></div>
-    <div class="imhow"><div><b>١.</b> لو اتبعتلك <b>رسالة</b> فيها الترانيم: اعمل نسخ للرسالة كلها، والزقها في الخانة دي، ودوس «افتحها».</div><div><b>٢.</b> لو اتبعتلك <b>ملف</b>: دوس «اتبعتلك ملف؟ اختار الملف» تحت، واختاره.</div></div>
-    <textarea id="imT" class="imt" placeholder="الزق رسالة الفرصة هنا" dir="rtl"></textarea>
+  openSheet(`<div class="ht" style="margin:0 0 8px"><span class="hl">فرصة اتبعتتلك أو كتبتها بإيدك</span></div>
+    <div class="imhow"><div><b>١.</b> لو عندك <b>رسالة</b> فيها الفرصة (من البرنامج أو مكتوبة بإيدك، كل ترنيمة أو شاهد في سطر): انسخها كلها، والزقها في الخانة دي، ودوس «افتحها».</div><div><b>٢.</b> لو اتبعتلك <b>ملف</b>: دوس «اتبعتلك ملف؟ اختار الملف» تحت.</div></div>
+    <textarea id="imT" class="imt" placeholder="الزق الفرصة هنا، مثلاً:&#10;1 يسوع زي السكر&#10;2 دايما بسأل نفسي&#10;لانك انت معايا&#10;يوحنا 3: 16" dir="rtl"></textarea>
     <div class="imb"><button id="imP" class="golyr">الصق</button><button id="imGo" class="newf" style="margin:0;flex:1">افتحها</button></div>
     <div id="imR"></div>
     <button id="imF" class="linkb">اتبعتلك ملف؟ اختار الملف</button><input type="file" id="imFile" accept=".json,application/json,text/plain" hidden>`);
@@ -905,10 +905,41 @@ function importSheet() {
   $('imFile').onchange = async () => { const f = $('imFile').files[0]; if (!f) return; let t = ''; try { t = await f.text(); } catch (e) {} $('imFile').value = ''; withBible(() => importPreview(t)); };
   $('imGo').onclick = () => { const t = $('imT').value.trim(); if (!t) { toast('الزق رسالة الفرصة الأول'); return; } withBible(() => importPreview(t)); };
 }
+// a hymn from any piece of its name or first line (the same smart search as the search box); best first, hidden hymns out
+function findHymnFree(q) {
+  q = String(q || '').trim(); if (KE.norm(q).replace(/ /g, '').length < 3) return [];
+  const out = [], add = n => { if (n && H[n - 1] && !H[n - 1].x && !out.includes(n) && out.length < 4) out.push(n); };
+  const tit = KE.searchTitles(q, 8), frag = KE.searchFragments(q, 8), res = KE.searchHymnText(q, 8);
+  // only sure hits pick the hymn (title ≥ 0.9, a line of it ≥ 1, its words ≥ 0.95); weaker ones only join the «غيّر» list
+  tit.filter(r => r.score >= 0.9).forEach(r => add(r.num)); frag.filter(r => r.score >= 1).forEach(r => add(r.num)); res.filter(r => r.score >= 0.95).forEach(r => add(r.num));
+  if (!out.length) return [];
+  tit.filter(r => r.score >= 0.6).forEach(r => add(r.num)); frag.forEach(r => add(r.num));
+  return out;
+}
+// a فرصة written by hand (numbers, dots or none): every line is a hymn or a verse
+function parseForsaFree(L) {
+  const f = { title: '', date: todayStr(), place: '', note: '', items: [] }, miss = [], rows = [];
+  let i = 0;
+  if (L[0] && (/^(فرص[ةه]|اجتماع|مدرس[ةه]|خدم[ةه]|فصل|ترانيم)/.test(L[0]) || /:\s*$/.test(L[0]))) { f.title = L[0].replace(/:\s*$/, '').slice(0, 60); i = 1; }
+  for (; i < L.length; i++) {
+    let l = L[i]; if (!l) continue;
+    if (/^المكان\s*:/.test(l)) { f.place = l.replace(/^المكان\s*:\s*/, '').slice(0, 60); continue; }
+    const src = l;
+    l = latinDigits(l).replace(/^\s*[-•*–▪◾]+\s*/, '').replace(/^\s*\d{1,3}\s*[.\-):،/]?\s*/, '').replace(/^ترنيم[ةه]\s*[:\-]?\s*/, '').trim();
+    if (!l) continue;
+    const p = /\d/.test(l) ? parseRefRange(l) : null;
+    if (p) { f.items.push({ t: 'v', b: p.b, c: p.c, v: p.v, v2: p.v2, note: '' }); rows.push({ src, k: f.items.length - 1 }); continue; }
+    const alts = findHymnFree(l);
+    if (alts.length) { f.items.push({ t: 'h', n: alts[0], note: '' }); rows.push({ src, k: f.items.length - 1, alts }); }
+    else { miss.push(src); rows.push({ src, k: -1 }); }
+  }
+  return { f, miss, rows };
+}
 function parseForsaText(txt) {
   const RAW = String(txt).replace(/\r/g, '').split('\n').map(x => x.replace(/\p{Cf}/gu, '')), L = RAW.map(x => x.trim());
   while (L.length && !L[0]) L.shift();
   if (!L.length) return null;
+  if (!L.some(l => /^\d+\s*[.\-)]\s*ترنيمة\s*:/.test(latinDigits(l)))) return parseForsaFree(L);   // not the app's own message → written by hand
   const f = { title: '', date: todayStr(), place: '', note: '', items: [] }, miss = [];
   f.title = L[0].slice(0, 60);
   let i = 1;
@@ -933,6 +964,7 @@ function parseForsaText(txt) {
       const q = name.match(/^(.*?)\s+—\s+«(.*)»$/); if (q) { name = q[1].trim(); fl = KE.norm(q[2]); }
       let n = byName.get(KE.norm(name));
       if (n && fl) { const k = KE.norm(name), hit = H.findIndex((h, i) => h && !h.x && KE.norm(h.title) === k && KE.norm(firstLine(i + 1)) === fl); if (hit >= 0) n = hit + 1; }
+      if (!n) n = findHymnFree(name)[0];   // a name written a bit differently
       if (n) { last = { t: 'h', n, note: '' }; f.items.push(last); } else { miss.push(name); last = null; }
     } else {
       const p = parseRefRange(rest);
@@ -962,12 +994,24 @@ function parseForsaJSON(txt) {
 }
 function importPreview(txt) {
   txt = String(txt || '').trim();
-  const rs = txt.startsWith('{') ? parseForsaJSON(txt) : (r => r ? [r] : null)(parseForsaText(txt));
+  const rs = importPreview.keep || (txt.startsWith('{') ? parseForsaJSON(txt) : (r => r ? [r] : null)(parseForsaText(txt))); importPreview.keep = null;
   if (!rs || !rs.length || rs.every(r => !r.f.items.length && !r.miss.length)) { $('imR').innerHTML = '<div class="imr bad">دي مش فرصة. الزق الرسالة اللي اتبعتتلك من البرنامج زي ما هي، أو اختار الملف.</div>'; return; }
   const ok = rs.filter(r => r.f.items.length);
-  $('imR').innerHTML = '<div class="imr">' + rs.map(r => `<b>${esc(fName(r.f))}</b><div>${esc(fDate(r.f.date))}${r.f.place ? ' · ' + esc(r.f.place) : ''}</div><div>لقيت: ${countTxt(r.f)}</div>`
-    + (r.miss.length ? `<div class="bad">مالقيتش: ${r.miss.map(esc).join('، ')}</div>` : '')).join('<hr>')
+  const rowsHTML = r => '<div class="imrows">' + r.rows.map((w, j) => { const it = r.f.items[w.k];
+      const got = w.k < 0 ? '<span class="bad">مالقيتش</span>' : it.t === 'h' ? '<b>' + esc(H[it.n - 1].title) + '</b>' + (w.alts && w.alts.length > 1 ? ` <button class="imch" data-j="${j}">غيّر</button>` : '') : '<b>' + esc(refTxt(it)) + '</b>';
+      return `<div class="imrow"><div class="imsrc">${esc(w.src)}</div><div class="imgot">← ${got}</div><div class="imalts" id="ima${j}"></div></div>`; }).join('') + '</div>';
+  const head = r => rs.length === 1 ? `<div class="imed"><label>اسم الفرصة<input id="imN" value="${esc(r.f.title)}" placeholder="${esc(fName(Object.assign({}, r.f, { title: '' })))}"></label><label>التاريخ<input id="imD" type="date" value="${esc(r.f.date)}"></label><label>المكان<input id="imPl" value="${esc(r.f.place)}" placeholder="مثلاً: الكنيسة"></label></div><div>لقيت: ${countTxt(r.f)}</div>`
+    : `<b>${esc(fName(r.f))}</b><div>${esc(fDate(r.f.date))}${r.f.place ? ' · ' + esc(r.f.place) : ''}</div><div>لقيت: ${countTxt(r.f)}</div>`;
+  $('imR').innerHTML = '<div class="imr">' + rs.map(r => head(r)
+    + (r.rows ? rowsHTML(r) : (r.miss.length ? `<div class="bad">مالقيتش: ${r.miss.map(esc).join('، ')}</div>` : ''))).join('<hr>')
     + (ok.length ? `<button id="imOk" class="newf" style="margin-top:10px">${ok.length > 1 ? 'ضيفهم لفرصي' : 'ضيفها لفرصي'}</button>` : '') + '</div>';
+  if (rs.length === 1 && rs[0].rows) document.querySelectorAll('#imR .imch').forEach(bt => bt.onclick = () => {
+    const r = rs[0], w = r.rows[+bt.dataset.j], box = $('ima' + bt.dataset.j);
+    if (box.innerHTML) { box.innerHTML = ''; return; }
+    box.innerHTML = w.alts.map(n => `<button class="imalt${r.f.items[w.k].n === n ? ' on' : ''}" data-n="${n}">${esc(H[n - 1].title)}<small>${esc(firstLine(n))}</small></button>`).join('');
+    box.querySelectorAll('.imalt').forEach(a => a.onclick = () => { r.f.items[w.k].n = +a.dataset.n; importPreview.keep = rs; importPreview(txt); });
+  });
+  if (rs.length === 1 && $('imN')) { const f = rs[0].f; $('imN').oninput = e => { f.title = e.target.value.slice(0, 60); }; $('imD').onchange = e => { if (/^\d{4}-\d\d-\d\d$/.test(e.target.value)) f.date = e.target.value; }; $('imPl').oninput = e => { f.place = e.target.value.slice(0, 60); }; }
   if ($('imOk')) $('imOk').onclick = () => {
     let first = null; const t0 = Date.now();
     ok.slice().reverse().forEach((r, i) => { const nf = Object.assign({ id: (t0 + i).toString(36) }, r.f); FR.unshift(nf); first = nf; });
