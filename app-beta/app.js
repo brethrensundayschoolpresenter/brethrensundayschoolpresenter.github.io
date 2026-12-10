@@ -300,10 +300,17 @@ function scCard(n) {
 }
 function scBind(n) {
   if (!SC[n] || !$('scp')) return;
-  $('scp').onclick = () => {
+  $('scp').onclick = async () => {
     if (!navigator.onLine) { $('scn').textContent = 'محتاج نت عشان تسمع الترنيمة.'; return; }
-    const u = SC[n];
-    $('scc').innerHTML = `<iframe class="scf" title="SoundCloud" allow="autoplay" src="https://w.soundcloud.com/player/?url=${encodeURIComponent(u)}&color=%23ffd84d&auto_play=true&hide_related=true&show_comments=false&show_reposts=false&show_teaser=false&visual=false"></iframe><a class="sco" href="${u}" target="_blank" rel="noopener">افتح في ساوند كلاود ↗</a>`;
+    const u = SC[n]; $('scn').textContent = 'بيحمّل…';
+    let src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(u);
+    // short «Share → Copy link» links (on.soundcloud.com) are not accepted by the player: ask SoundCloud's oEmbed for the real player link
+    try {
+      const r = await fetch('https://soundcloud.com/oembed?format=json&url=' + encodeURIComponent(u));
+      if (r.ok) { const j = await r.json(); const m = /src="([^"]+)"/.exec(j.html || ''); if (m) src = m[1].replace(/&amp;/g, '&'); }
+    } catch (e) {}
+    src = src.replace(/&(color|auto_play|visual|show_artwork|show_comments|hide_related|show_reposts|show_teaser|show_user)=[^&]*/g, '') + '&color=%23ffd84d&auto_play=true&hide_related=true&show_comments=false&show_reposts=false&show_teaser=false&visual=false';
+    $('scc').innerHTML = `<iframe class="scf" title="SoundCloud" allow="autoplay" src="${src}"></iframe><a class="sco" href="${u}" target="_blank" rel="noopener">افتح في ساوند كلاود ↗</a>`;
   };
 }
 function fontStep(d) { PREF.fs = Math.max(15, Math.min(30, PREF.fs + d * 2)); savePref(); document.documentElement.style.setProperty('--fs', PREF.fs + 'px'); }
