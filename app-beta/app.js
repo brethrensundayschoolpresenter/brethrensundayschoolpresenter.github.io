@@ -273,6 +273,7 @@ function vHymn(n) {
   $('main').innerHTML = `<div class="ht"><span class="hl">${esc(h.title)}</span></div>`
     + (tps.length ? `<div class="chips">${tps.map(t => `<a class="chip" href="#/t/${t.id}">${esc(t.name)}</a>`).join('')}</div>` : '')
     + `<div class="hbtns${KY[n] ? ' hk' : ''}"><button class="addf" id="adf">${ICF.plus} ضيفها لفرصة</button>${d ? '<button class="golyr" id="glr">كلمات الترنيمة ↓</button>' : ''}${KY[n] ? `<button class="golyr gkey" id="gky">Key: ${esc(KY[n][0])}${KY[n][1] ? ` <small>${KY[n][1] > 0 ? '+' : ''}${KY[n][1]}</small>` : ''}</button>` : ''}</div>`
+    + scCard(n)
     + (d ? `<div class="card"><span class="lb"><span>فكرة الترنيمة</span></span><p>${esc(d.i)}</p></div>` : '')
     + (vs.length ? `<div class="card"><span class="lb"><span>آيات في الترنيمة</span></span><div class="vs">${vs.map(([p, ph], i) => `<div class="vrow"><button class="vch" data-k="${i}"><div class="q">«${esc(ph)}»</div><div class="r">${esc(refTxt(p))}</div></button><button class="vplus" data-vk="${i}" aria-label="ضيف الشاهد لفرصة">+</button></div>`).join('')}</div></div>` : '')
     + (sp ? `<div class="card story" id="sty"><span class="lb"><span>قصة مقترحة</span></span><b>${esc(d.s[0])}</b><p style="font-weight:500">${esc(d.s[2])}</p><span class="r">${esc(refTxt(sp))} ‹ افتح القصة</span><br><button class="addf story-add" id="ads">${ICF.plus} ضيف القصة لفرصة</button></div>` : '')
@@ -280,6 +281,7 @@ function vHymn(n) {
   $('main').querySelectorAll('.vch').forEach(b => b.onclick = () => openPassage(vs[+b.dataset.k][0], n));
   if ($('sty')) $('sty').onclick = e => { if (!e.target.closest('#ads')) openPassage(sp, n); };
   $('adf').onclick = () => addToForsa({ t: 'h', n, note: '' }, 'الترنيمة');
+  scBind(n);
   if ($('gky')) $('gky').onclick = () => { const y = $('lyrT').getBoundingClientRect().top + scrollY - 70; scrollTo({ top: y, behavior: 'smooth' }); };
   if ($('glr')) $('glr').onclick = () => { const y = $('lyrT').getBoundingClientRect().top + scrollY - 70; scrollTo({ top: y, behavior: 'smooth' }); };
   $('main').querySelectorAll('.vplus').forEach(b => b.onclick = () => { const p = vs[+b.dataset.vk][0]; withBible(() => addToForsa({ t: 'v', b: p.b, c: p.c, v: p.v, v2: p.v2, note: '' }, 'الشاهد')); });
@@ -289,6 +291,20 @@ function vHymn(n) {
   $('mist').onclick = () => suggest(n);
   $('fsm').onclick = () => fontStep(-1); $('fsp').onclick = () => fontStep(1);
   scrollTo(0, 0);
+}
+// BETA test (Dec 2026): SoundCloud player for hymns that have an uploader's link. Later the links come from the Keys sheet.
+const SC = { 968: 'https://on.soundcloud.com/3hPlvOPtHxFEhXTMOQ' };
+function scCard(n) {
+  if (!SC[n]) return '';
+  return `<div class="card scc" id="scc"><button class="scplay" id="scp">▶ اسمع الترنيمة</button><div class="scnote" id="scn"></div></div>`;
+}
+function scBind(n) {
+  if (!SC[n] || !$('scp')) return;
+  $('scp').onclick = () => {
+    if (!navigator.onLine) { $('scn').textContent = 'محتاج نت عشان تسمع الترنيمة.'; return; }
+    const u = SC[n];
+    $('scc').innerHTML = `<iframe class="scf" title="SoundCloud" allow="autoplay" src="https://w.soundcloud.com/player/?url=${encodeURIComponent(u)}&color=%23ffd84d&auto_play=true&hide_related=true&show_comments=false&show_reposts=false&show_teaser=false&visual=false"></iframe><a class="sco" href="${u}" target="_blank" rel="noopener">افتح في ساوند كلاود ↗</a>`;
+  };
 }
 function fontStep(d) { PREF.fs = Math.max(15, Math.min(30, PREF.fs + d * 2)); savePref(); document.documentElement.style.setProperty('--fs', PREF.fs + 'px'); }
 async function shareHymn(n) {
