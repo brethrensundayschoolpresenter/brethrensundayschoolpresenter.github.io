@@ -309,7 +309,9 @@ function scBind(n) {
       const r = await fetch('https://soundcloud.com/oembed?format=json&url=' + encodeURIComponent(u));
       if (r.ok) { const j = await r.json(); const m = /src="([^"]+)"/.exec(j.html || ''); if (m) src = m[1].replace(/&amp;/g, '&'); }
     } catch (e) {}
-    src = src.replace(/&(color|auto_play|visual|show_artwork|show_comments|hide_related|show_reposts|show_teaser|show_user)=[^&]*/g, '') + '&color=%23ffd84d&auto_play=true&hide_related=true&show_comments=false&show_reposts=false&show_teaser=false&visual=false';
+    { const U = new URL(src), P = U.searchParams;   // one clean set of player settings (the oEmbed link can start with ?visual=true)
+      for (const [k, v] of Object.entries({ color: '#ffd84d', auto_play: 'true', hide_related: 'true', show_comments: 'false', show_reposts: 'false', show_teaser: 'false', visual: 'false', show_user: 'true', inverse: 'false' })) P.set(k, v);
+      src = U.href; }
     $('scc').innerHTML = `<iframe class="scf" title="SoundCloud" allow="autoplay" src="${src}"></iframe><a class="sco" href="${u}" target="_blank" rel="noopener">افتح في ساوند كلاود ↗</a>`;
   };
 }
