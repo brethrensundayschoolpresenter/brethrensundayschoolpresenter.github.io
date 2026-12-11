@@ -1238,6 +1238,15 @@ document.addEventListener('focusout', () => setTimeout(() => { if (!document.act
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastCheck > 15 * 60 * 1000) { checkUpdates(); sendReg(); sendPing(); } });
 addEventListener('online', () => { sendReg(); sendPing(); });
 
+// 11 Dec: the screen stays on while the app is open (the khadem reads from it while serving); the phone sleeps normally once the app is closed
+let wakeL = null;
+async function keepAwake() {
+  try { if (!wakeL && 'wakeLock' in navigator && document.visibilityState === 'visible') { wakeL = await navigator.wakeLock.request('screen'); wakeL.addEventListener('release', () => { wakeL = null; }); } } catch (e) {}
+}
+keepAwake();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) keepAwake(); });
+document.addEventListener('pointerdown', keepAwake, { passive: true });   // some phones only allow it after a touch
+
 // ---------- splash ----------
 // logo + name appear together; after that the splash stays 1.3 s so the name is read, then fades (max 3.5 s in all)
 (function () {

@@ -1,6 +1,7 @@
 // ترانيم مدارس الأحد — offline: app files network-first (so fixes arrive), hymn/Bible data cache-first
 // (new hymn data is written into the 'ssw-data' cache by app.js after checking content.json on GitHub)
-const SHELL = 'ssw-shell-v155';
+const SHELL = 'ssw-shell-v156';
+let savedUntil = 0;   // page opened from the saved copy: its files too, for a few seconds
 const FILES = ['./', 'index.html', 'app.js', 'sync.js', 'engine.js', 'books.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', '../fonts/BalooBhaijaan2-VF.ttf', '../fonts/NotoNaskh.ttf', 'data/keys.js', 'data/listen.js'];   // keys.js = approved Keys, network-first like the app files so every publish arrives at once
 const MUST = ['./', 'index.html', 'app.js', 'engine.js', 'books.js'];
 const DATA = ['data/hymns.js', 'data/topics.js', 'data/stories.js', 'data/bible.js'];
@@ -33,8 +34,23 @@ self.addEventListener('fetch', e => {
     })());
     return;
   }
+  // 11 Dec: weak internet used to leave the app white for a long time (no timeout). Now: the network gets a few seconds;
+  // too slow → the saved copy opens at once, and the new copy keeps downloading in the background for next time.
+  // If the page itself came from the saved copy, its files come from the saved copy too (same version together).
+  const nav = e.request.mode === 'navigate';
   e.respondWith((async () => {
-    try { const r = await fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }); if (r.ok) (await caches.open(SHELL)).put(e.request, r.clone()); return r; }
-    catch (x) { return (await caches.match(e.request, { ignoreSearch: true })) || (await caches.match('index.html')); }
+    const saved = async () => (await caches.match(e.request, { ignoreSearch: true })) || (await caches.match('index.html'));
+    const net = fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' })
+      .then(async r => { if (r.ok) await (await caches.open(SHELL)).put(e.request, r.clone()); return r; });
+    e.waitUntil(net.catch(() => {}));
+    if (!nav && Date.now() < savedUntil) { const c = await caches.match(e.request, { ignoreSearch: true }); if (c) return c; }
+    let slow = false;
+    try { return await Promise.race([net, new Promise((_, no) => setTimeout(() => { slow = true; no(0); }, nav ? 3000 : 6000))]); }
+    catch (x) {
+      const c = await caches.match(e.request, { ignoreSearch: true });
+      if (c) { if (nav) savedUntil = Date.now() + 20000; return c; }
+      if (slow) { try { return await net; } catch (y) {} }   // nothing saved yet (first open): keep waiting for the network
+      return (await saved()) || Response.error();
+    }
   })());
 });
