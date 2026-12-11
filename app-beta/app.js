@@ -318,7 +318,7 @@ function scBind(n) {
 // 11 Dec: our own player (play/pause + a full-width timeline + «SoundCloud · uploader» under it) driving a hidden SoundCloud player through
 // SoundCloud's Widget API. If anything does not answer (API not loaded, phone blocks the sound), SoundCloud's own small player shows instead.
 function scApi() {
-  if (window.SC && SC.Widget) return Promise.resolve();
+  if (window.SC && window.SC.Widget) return Promise.resolve();
   return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://w.soundcloud.com/player/api.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); setTimeout(no, 6000); });
 }
 function scPlay(src) {
@@ -330,16 +330,16 @@ function scPlay(src) {
   const guard = setTimeout(() => { if (!played) own(); }, 9000);   // nothing played: show SoundCloud's own player
   scApi().then(() => {
     if (!$('scf')) return;
-    const w = SC.Widget($('scf'));
+    const W = window.SC.Widget, w = W($("scf"));
     const setBtn = () => { if ($('scb')) $('scb').textContent = playing ? '❚❚' : '▶'; };
-    w.bind(SC.Widget.Events.READY, () => {
+    w.bind(W.Events.READY, () => {
       w.getDuration(d => { dur = d; if ($('sctm')) $('sctm').textContent = fmt(d); });
       w.getCurrentSound(c => { if (c && c.user && $('scby')) $('scby').textContent = 'SoundCloud · ' + c.user.username; });
     });
-    w.bind(SC.Widget.Events.PLAY, () => { played = true; playing = true; clearTimeout(guard); setBtn(); });
-    w.bind(SC.Widget.Events.PAUSE, () => { playing = false; setBtn(); });
-    w.bind(SC.Widget.Events.FINISH, () => { playing = false; setBtn(); });
-    w.bind(SC.Widget.Events.PLAY_PROGRESS, e => {
+    w.bind(W.Events.PLAY, () => { played = true; playing = true; clearTimeout(guard); setBtn(); });
+    w.bind(W.Events.PAUSE, () => { playing = false; setBtn(); });
+    w.bind(W.Events.FINISH, () => { playing = false; setBtn(); });
+    w.bind(W.Events.PLAY_PROGRESS, e => {
       if ($('scfill')) $('scfill').style.width = (e.relativePosition * 100) + '%';
       if ($('sctm')) $('sctm').textContent = fmt(e.currentPosition) + (dur ? ' / ' + fmt(dur) : '');
     });
