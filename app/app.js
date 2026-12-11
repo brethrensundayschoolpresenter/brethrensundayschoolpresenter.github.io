@@ -130,7 +130,9 @@ function pendingNotes() {
 // popup after an update (opens by itself, once):
 //  new hymns -> «ترنيمة جديدة اتضافت» + the names (tap = open it); only fixes -> «الترانيم اتحدّثت» + the notes
 // «البرنامج اتحدّث»: bump APPV + APP_NEWS when the web app itself gets something new
-const APPV = 11;   // 11 = desktop 1.0.22 out («update the church computer» box) + smarter search (Dec 2026)
+const APPV = 12;   // 12 = «اسمع الترنيمة» (SoundCloud links, Dec 2026)
+const LISTEN_NEWS = '<div class="upd-k">دلوقتي تقدر تسمع الترنيمة وانت بتحضّر.<br>افتحها ودوس «▶ اسمع الترنيمة».<br>موجودة في حوالي ٥٧٠ ترنيمة، وهنكمّل الباقي بنعمة الرب.<br>لو لقيت حاجة مش مظبوطة قولنا.</div>';
+// 11 = desktop 1.0.22 out («update the church computer» box) + smarter search (Dec 2026)
 const APP_NEWS = ['البحث بقى أشطر: لو غلطت في حرف وانت بتكتب اسم الترنيمة، هيلاقيها برضه.'];
 const APP_LINK = null;
 const APP_PC = '<div class="upd-k upd-pc"><b>لو بتعرض الترانيم على كمبيوتر الكنيسة</b>حدّث البرنامج هناك: افتحه وهو على النت، ودوس «نسخة جديدة – نزّلها».<br>النسخة الجديدة فيها بحث أشطر، و«فرصي» أسهل، وتقدر تفتح فيها الفرصة اللي حضّرتها على الموبايل.</div>';
@@ -157,12 +159,13 @@ function newHymnsHTML() {
   const rem = remindDue();
   if (!nw.length && !notes.length && !app.length && !nk.length && !rem) return '';
   const remOnly = rem && !nw.length && !notes.length && !app.length && !nk.length;
-  const title = remOnly ? 'بنفكّركم' : nw.length ? (nw.length > 1 ? 'ترانيم جديدة اتضافت' : 'ترنيمة جديدة اتضافت') : app.length ? 'البرنامج اتحدّث' : notes.length ? 'الترانيم اتحدّثت' : 'Keys جديدة اتضافت';
+  const title = remOnly ? 'بنفكّركم' : app.length && APPV === 12 ? 'جديد: اسمع الترنيمة' : nw.length ? (nw.length > 1 ? 'ترانيم جديدة اتضافت' : 'ترنيمة جديدة اتضافت') : app.length ? 'البرنامج اتحدّث' : notes.length ? 'الترانيم اتحدّثت' : 'Keys جديدة اتضافت';
   return `<div class="upd-card"><div class="upd-ic"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="#111" d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/><path fill="#111" d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg></div><h3>${title}</h3>`
     + (rem ? `<div class="upd-k upd-pc">${remOnly ? '' : '<b>رجاء محبة</b>'}${REMIND.html}</div>` : '')
     + nw.map(h => `<a class="upd-h" href="#/h/${h.num}" onclick="closeNews()">«${esc(h.title)}» <span>افتحها ‹</span></a>`).join('')
     + (notes.length ? `<ul>${notes.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '')
-    + (app.length ? `${nw.length || notes.length ? '<b>جديد في البرنامج:</b>' : ''}${APP_PC}`   // the «update the church computer» box first
+    + (app.length && APPV === 12 ? LISTEN_NEWS
+    : app.length ? `${nw.length || notes.length ? '<b>جديد في البرنامج:</b>' : ''}${APP_PC}`   // the «update the church computer» box first
       + `<ul class="upd-ul"><li>بقى عندنا <bdi>Keys</bdi> لـ${kyCount()} ترنيمة.<br><span class="upd-th">بنشكر الرب لأجل الشباب اللي تعبوا في تحضيرهم.</span></li>${app.map(t => `<li>${esc(t)}</li>`).join('')}</ul>${APP_LINK ? `<a class="upd-h" href="${APP_LINK[0]}" onclick="closeNews()">${APP_LINK[1]} <span>‹</span></a>` : ''}`
     : nk.length ? `<div class="upd-k">${nk.length ? `اتضاف الـ<bdi>Key</bdi> لـ ${arD(nk.length)} ترنيمة جديدة، وبقى عندنا ${kyCount()} ترنيمة ليها <bdi>Key</bdi>.` : `بقى عندنا ${kyCount()} ترنيمة ليها <bdi>Key</bdi>.`}<br><span>بنشكر الرب لأجل الشباب اللي تعبوا في تحضيرهم.</span></div>` : '')
     + `<button class="upd-ok" onclick="closeNews()">تمام</button></div>`;
@@ -273,6 +276,7 @@ function vHymn(n) {
   $('main').innerHTML = `<div class="ht"><span class="hl">${esc(h.title)}</span></div>`
     + (tps.length ? `<div class="chips">${tps.map(t => `<a class="chip" href="#/t/${t.id}">${esc(t.name)}</a>`).join('')}</div>` : '')
     + `<div class="hbtns${KY[n] ? ' hk' : ''}"><button class="addf" id="adf">${ICF.plus} ضيفها لفرصة</button>${d ? '<button class="golyr" id="glr">كلمات الترنيمة ↓</button>' : ''}${KY[n] ? `<button class="golyr gkey" id="gky">Key: ${esc(KY[n][0])}${KY[n][1] ? ` <small>${KY[n][1] > 0 ? '+' : ''}${KY[n][1]}</small>` : ''}</button>` : ''}</div>`
+    + scCard(n)
     + (d ? `<div class="card"><span class="lb"><span>فكرة الترنيمة</span></span><p>${esc(d.i)}</p></div>` : '')
     + (vs.length ? `<div class="card"><span class="lb"><span>آيات في الترنيمة</span></span><div class="vs">${vs.map(([p, ph], i) => `<div class="vrow"><button class="vch" data-k="${i}"><div class="q">«${esc(ph)}»</div><div class="r">${esc(refTxt(p))}</div></button><button class="vplus" data-vk="${i}" aria-label="ضيف الشاهد لفرصة">+</button></div>`).join('')}</div></div>` : '')
     + (sp ? `<div class="card story" id="sty"><span class="lb"><span>قصة مقترحة</span></span><b>${esc(d.s[0])}</b><p style="font-weight:500">${esc(d.s[2])}</p><span class="r">${esc(refTxt(sp))} ‹ افتح القصة</span><br><button class="addf story-add" id="ads">${ICF.plus} ضيف القصة لفرصة</button></div>` : '')
@@ -280,6 +284,7 @@ function vHymn(n) {
   $('main').querySelectorAll('.vch').forEach(b => b.onclick = () => openPassage(vs[+b.dataset.k][0], n));
   if ($('sty')) $('sty').onclick = e => { if (!e.target.closest('#ads')) openPassage(sp, n); };
   $('adf').onclick = () => addToForsa({ t: 'h', n, note: '' }, 'الترنيمة');
+  scBind(n);
   if ($('gky')) $('gky').onclick = () => { const y = $('lyrT').getBoundingClientRect().top + scrollY - 70; scrollTo({ top: y, behavior: 'smooth' }); };
   if ($('glr')) $('glr').onclick = () => { const y = $('lyrT').getBoundingClientRect().top + scrollY - 70; scrollTo({ top: y, behavior: 'smooth' }); };
   $('main').querySelectorAll('.vplus').forEach(b => b.onclick = () => { const p = vs[+b.dataset.vk][0]; withBible(() => addToForsa({ t: 'v', b: p.b, c: p.c, v: p.v, v2: p.v2, note: '' }, 'الشاهد')); });
@@ -333,6 +338,27 @@ const KNAME = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 function keyMajor(k) {   // the major of a key's family: Am -> C (same notes)
   const m = /^([A-G](?:#|b)?)(m?)/.exec(k || ''); if (!m || KROOT[m[1]] == null) return null;
   return (KROOT[m[1]] + (m[2] ? 3 : 0)) % 12;
+}
+// «اسمع الترنيمة» (Dec 2026): a SoundCloud recording for the hymns that have an approved link in the Keys sheet (column J → data/listen.js)
+const LS = window.LISTEN || {};
+function scCard(n) {
+  if (!LS[n]) return '';
+  return `<div class="card scc" id="scc"><button class="scplay" id="scp">▶ اسمع الترنيمة</button><div class="scnote" id="scn"></div></div>`;
+}
+function scBind(n) {
+  if (!LS[n] || !$('scp')) return;
+  $('scp').onclick = async () => {
+    if (!navigator.onLine) { $('scn').textContent = 'محتاج نت عشان تسمع الترنيمة.'; return; }
+    const u = LS[n]; $('scn').textContent = 'بيحمّل…';
+    let src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(u);
+    // short «Share → Copy link» links (on.soundcloud.com) are not accepted by the player: ask SoundCloud's oEmbed for the real player link
+    if (/on\.soundcloud\.com/.test(u)) try {
+      const r = await fetch('https://soundcloud.com/oembed?format=json&url=' + encodeURIComponent(u));
+      if (r.ok) { const j = await r.json(); const m = /src="([^"]+)"/.exec(j.html || ''); if (m) src = m[1].replace(/&amp;/g, '&'); }
+    } catch (e) {}
+    src = src.replace(/&(color|auto_play|visual|show_artwork|show_comments|hide_related|show_reposts|show_teaser|show_user)=[^&]*/g, '') + '&color=%23ffd84d&auto_play=true&hide_related=true&show_comments=false&show_reposts=false&show_teaser=false&visual=false';
+    $('scc').innerHTML = `<iframe class="scf" title="SoundCloud" allow="autoplay" src="${src}"></iframe><a class="sco" href="${u}" target="_blank" rel="noopener">افتح في ساوند كلاود ↗</a>`;
+  };
 }
 function keyLine(n) {
   const k = KY[n]; if (!k) return '';
