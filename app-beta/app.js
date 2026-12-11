@@ -293,16 +293,16 @@ function vHymn(n) {
   scrollTo(0, 0);
 }
 // BETA test (Dec 2026): SoundCloud player for hymns that have an uploader's link. Later the links come from the Keys sheet.
-const SC = window.LISTEN || { 968: 'https://on.soundcloud.com/3hPlvOPtHxFEhXTMOQ' };   // 11 Dec: the live links + the small (20px) player to try
+const LS = window.LISTEN || { 968: 'https://on.soundcloud.com/3hPlvOPtHxFEhXTMOQ' };   // 11 Dec: the live links + the small (20px) player to try
 function scCard(n) {
-  if (!SC[n]) return '';
+  if (!LS[n]) return '';
   return `<div class="card scc" id="scc"><button class="scplay" id="scp">▶ اسمع الترنيمة</button><div class="scnote" id="scn"></div></div>`;
 }
 function scBind(n) {
-  if (!SC[n] || !$('scp')) return;
+  if (!LS[n] || !$('scp')) return;
   $('scp').onclick = async () => {
     if (!navigator.onLine) { $('scn').textContent = 'محتاج نت عشان تسمع الترنيمة.'; return; }
-    const u = SC[n]; $('scn').textContent = 'بيحمّل…';
+    const u = LS[n]; $('scn').textContent = 'بيحمّل…';
     let src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(u);
     // short «Share → Copy link» links (on.soundcloud.com) are not accepted by the player: ask SoundCloud's oEmbed for the real player link
     try {
