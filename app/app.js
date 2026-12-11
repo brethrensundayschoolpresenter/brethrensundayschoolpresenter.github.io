@@ -1099,7 +1099,7 @@ function sboxState() { $('sbox').classList.toggle('has', !!$('q').value); }
 let qt;
 $('q').addEventListener('input', () => {
   sboxState(); clearTimeout(qt);
-  qt = setTimeout(() => { const tab = location.hash.startsWith('#/bible') ? 'bible' : 'hymns'; NAV.q[tab] = $('q').value; if (tab === 'bible') vBible(); else vHymns(); azSetup(); }, 180);
+  qt = setTimeout(() => { const tab = location.hash.startsWith('#/bible') ? 'bible' : 'hymns'; NAV.q[tab] = $('q').value; if (tab === 'bible') vBible(); else vHymns(); azSetup(); scrollTo(0, 0); }, 180);   // 11 Dec: typing a search shows the first results at the top
 });
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter') $('q').blur(); });
 $('qx').onclick = () => { $('q').value = ''; $('q').dispatchEvent(new Event('input')); $('q').focus(); };
