@@ -312,7 +312,7 @@ function scBind(n) {
     { const U = new URL(src), P = U.searchParams;   // one clean set of player settings (the oEmbed link can start with ?visual=true)
       for (const [k, v] of Object.entries({ color: '#ffd84d', auto_play: 'true', hide_related: 'true', show_comments: 'false', show_reposts: 'false', show_teaser: 'false', visual: 'false', show_user: 'true', inverse: 'false' })) P.set(k, v);
       src = U.href; }
-    $('scc').innerHTML = `<iframe class="scf" title="SoundCloud" allow="autoplay" src="${src}"></iframe>`;
+    $('scc').innerHTML = `<div class="scw"><iframe class="scf" title="SoundCloud" allow="autoplay" src="${src}"></iframe></div>`;   // SoundCloud's small player (20px), shown a little bigger
   };
 }
 function fontStep(d) { PREF.fs = Math.max(15, Math.min(30, PREF.fs + d * 2)); savePref(); document.documentElement.style.setProperty('--fs', PREF.fs + 'px'); }
