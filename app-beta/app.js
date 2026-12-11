@@ -298,22 +298,33 @@ function scCard(n) {
   if (!LS[n]) return '';
   return `<div class="card scc" id="scc"><button class="scplay" id="scp">▶ اسمع الترنيمة</button><div class="scnote" id="scn"></div></div>`;
 }
+async function scSrc(u, auto) {
+  let src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(u);
+  // short «Share → Copy link» links (on.soundcloud.com) are not accepted by the player: ask SoundCloud's oEmbed for the real player link
+  try {
+    const r = await fetch('https://soundcloud.com/oembed?format=json&url=' + encodeURIComponent(u));
+    if (r.ok) { const j = await r.json(); const m = /src="([^"]+)"/.exec(j.html || ''); if (m) src = m[1].replace(/&amp;/g, '&'); }
+  } catch (e) {}
+  const U = new URL(src), P = U.searchParams;   // one clean set of player settings (the oEmbed link can start with ?visual=true)
+  for (const [k, v] of Object.entries({ color: '#ffd84d', auto_play: auto ? 'true' : 'false', hide_related: 'true', show_comments: 'false', show_reposts: 'false', show_teaser: 'false', visual: 'false', show_user: 'true', inverse: 'false' })) P.set(k, v);
+  return U.href;
+}
 function scBind(n) {
   if (!LS[n] || !$('scp')) return;
-  $('scp').onclick = async () => {
+  const box = $('scc'), btn = box.innerHTML;
+  const tap = async () => {
     if (!navigator.onLine) { $('scn').textContent = 'محتاج نت عشان تسمع الترنيمة.'; return; }
-    const u = LS[n]; $('scn').textContent = 'بيحمّل…';
-    let src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(u);
-    // short «Share → Copy link» links (on.soundcloud.com) are not accepted by the player: ask SoundCloud's oEmbed for the real player link
-    try {
-      const r = await fetch('https://soundcloud.com/oembed?format=json&url=' + encodeURIComponent(u));
-      if (r.ok) { const j = await r.json(); const m = /src="([^"]+)"/.exec(j.html || ''); if (m) src = m[1].replace(/&amp;/g, '&'); }
-    } catch (e) {}
-    { const U = new URL(src), P = U.searchParams;   // one clean set of player settings (the oEmbed link can start with ?visual=true)
-      for (const [k, v] of Object.entries({ color: '#ffd84d', auto_play: 'true', hide_related: 'true', show_comments: 'false', show_reposts: 'false', show_teaser: 'false', visual: 'false', show_user: 'true', inverse: 'false' })) P.set(k, v);
-      src = U.href; }
-    scPlay(src);
+    $('scn').textContent = 'بيحمّل…'; scPlay(await scSrc(LS[n], true), null);
   };
+  $('scp').onclick = tap;
+  // 12 Dec: online, the player gets ready by itself a second after the page opens, so ONE tap on «اسمع الترنيمة» plays
+  // (on iPhone the sound only starts from a tap inside SoundCloud's own, already-loaded player)
+  if (navigator.onLine) setTimeout(async () => {
+    if ($('scc') !== box || !$('scp')) return;
+    const src = await scSrc(LS[n], false);
+    if ($('scc') !== box || !$('scp')) return;
+    scPlay(src, () => { if ($('scc') === box) { box.innerHTML = btn; $('scp').onclick = tap; } });
+  }, 900);
 }
 // 11 Dec: our own player (play/pause + a full-width timeline + «SoundCloud · uploader» under it) driving a hidden SoundCloud player through
 // SoundCloud's Widget API. If anything does not answer (API not loaded, phone blocks the sound), SoundCloud's own small player shows instead.
@@ -321,15 +332,15 @@ function scApi() {
   if (window.SC && window.SC.Widget) return Promise.resolve();
   return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://w.soundcloud.com/player/api.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); setTimeout(no, 6000); });
 }
-function scPlay(src) {
+function scPlay(src, pre) {   // pre = got ready by itself (not started): back to the yellow button if SoundCloud does not answer
   // 12 Dec: on iPhone a hidden player can't start the sound from our button. So SoundCloud's own small player sits, see-through,
   // exactly on top of our ▶ button: the khadem's tap lands on SoundCloud's real play button. Our timeline and time follow its events.
   const box = $('scc'); if (!box) return;
   const own = () => { if ($('scc') === box) box.innerHTML = `<div class="scw"><iframe class="scf" title="SoundCloud" allow="autoplay" src="${src}"></iframe></div>`; };   // SoundCloud's small player (fallback)
   const fmt = ms => { const t = Math.max(0, Math.round(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
-  box.innerHTML = `<div class="scx" dir="ltr"><div class="scbw"><div class="scb" id="scb">▶</div><div class="scov"><iframe id="scf" title="SoundCloud" allow="autoplay" src="${src}"></iframe></div></div><div class="sct" id="sct"><div class="scfill" id="scfill"></div></div><span class="sctm" id="sctm">…</span></div><div class="scby" id="scby">SoundCloud</div>`;
+  box.innerHTML = `<div class="scx" dir="ltr"><div class="scbw"><div class="scb" id="scb">▶</div><div class="scov"><iframe id="scf" title="SoundCloud" allow="autoplay" src="${src}"></iframe></div></div><div class="sct${pre ? ' scpre' : ''}" id="sct"><div class="scfill" id="scfill"></div><span class="sclb">اسمع الترنيمة</span></div><span class="sctm" id="sctm">…</span></div><div class="scby" id="scby">SoundCloud</div>`;
   let ready = false, dur = 0;
-  const guard = setTimeout(() => { if (!ready) own(); }, 12000);   // SoundCloud did not answer: its own player instead
+  const guard = setTimeout(() => { if (!ready) (pre || own)(); }, 12000);   // SoundCloud did not answer: its own player instead
   scApi().then(() => {
     if (!$('scf')) return;
     const W = window.SC.Widget, w = W($('scf'));
@@ -339,17 +350,17 @@ function scPlay(src) {
       w.getDuration(d => { dur = d; if ($('sctm')) $('sctm').textContent = fmt(d); });
       w.getCurrentSound(c => { if (c && c.user && $('scby')) $('scby').textContent = 'SoundCloud · ' + c.user.username; });
     });
-    w.bind(W.Events.PLAY, () => setBtn(true));
+    w.bind(W.Events.PLAY, () => { setBtn(true); if ($('sct')) $('sct').classList.remove('scpre'); });
     w.bind(W.Events.PAUSE, () => setBtn(false));
     w.bind(W.Events.FINISH, () => setBtn(false));
     w.bind(W.Events.PLAY_PROGRESS, e => {
       if ($('scfill')) $('scfill').style.width = (e.relativePosition * 100) + '%';
       if ($('sctm')) $('sctm').textContent = fmt(e.currentPosition) + (dur ? ' / ' + fmt(dur) : '');
     });
-    const seek = ev => { if (!dur) return; const r = $('sct').getBoundingClientRect(); const x = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)); w.seekTo(x * dur); $('scfill').style.width = (x * 100) + '%'; };
+    const seek = ev => { if (!dur || $('sct').classList.contains('scpre')) return; const r = $('sct').getBoundingClientRect(); const x = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)); w.seekTo(x * dur); $('scfill').style.width = (x * 100) + '%'; };
     $('sct').onpointerdown = ev => { seek(ev); $('sct').setPointerCapture(ev.pointerId); $('sct').onpointermove = seek; };
     $('sct').onpointerup = $('sct').onpointercancel = () => { $('sct').onpointermove = null; };
-  }).catch(() => { clearTimeout(guard); own(); });
+  }).catch(() => { clearTimeout(guard); (pre || own)(); });
 }
 function fontStep(d) { PREF.fs = Math.max(15, Math.min(30, PREF.fs + d * 2)); savePref(); document.documentElement.style.setProperty('--fs', PREF.fs + 'px'); }
 async function shareHymn(n) {
