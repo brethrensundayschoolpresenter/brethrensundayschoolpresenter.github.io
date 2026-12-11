@@ -293,7 +293,7 @@ function vHymn(n) {
   scrollTo(0, 0);
 }
 // BETA test (Dec 2026): SoundCloud player for hymns that have an uploader's link. Later the links come from the Keys sheet.
-const SC = { 968: 'https://on.soundcloud.com/3hPlvOPtHxFEhXTMOQ' };
+const SC = window.LISTEN || { 968: 'https://on.soundcloud.com/3hPlvOPtHxFEhXTMOQ' };   // 11 Dec: the live links + the small (20px) player to try
 function scCard(n) {
   if (!SC[n]) return '';
   return `<div class="card scc" id="scc"><button class="scplay" id="scp">▶ اسمع الترنيمة</button><div class="scnote" id="scn"></div></div>`;
