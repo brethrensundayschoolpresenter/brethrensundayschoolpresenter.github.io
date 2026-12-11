@@ -369,32 +369,30 @@ function scApi() {
   return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://w.soundcloud.com/player/api.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); setTimeout(no, 6000); });
 }
 function scPlay(src) {
+  // 12 Dec: on iPhone a hidden player can't start the sound from our button. So SoundCloud's own small player sits, see-through,
+  // exactly on top of our ▶ button: the khadem's tap lands on SoundCloud's real play button. Our timeline and time follow its events.
   const box = $('scc'); if (!box) return;
   const own = () => { if ($('scc') === box) box.innerHTML = `<div class="scw"><iframe class="scf" title="SoundCloud" allow="autoplay" src="${src}"></iframe></div>`; };   // SoundCloud's small player (fallback)
   const fmt = ms => { const t = Math.max(0, Math.round(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
-  box.innerHTML = `<div class="scx" dir="ltr"><button class="scb" id="scb" aria-label="تشغيل">${'❚❚'}</button><div class="sct" id="sct"><div class="scfill" id="scfill"></div></div><span class="sctm" id="sctm">0:00</span></div><div class="scby" id="scby">SoundCloud</div><iframe class="scfh" id="scf" title="SoundCloud" allow="autoplay" src="${src}"></iframe>`;
-  let played = false, dur = 0, playing = false;
-  const guard = setTimeout(() => { if (!played) own(); }, 9000);   // nothing played: show SoundCloud's own player
+  box.innerHTML = `<div class="scx" dir="ltr"><div class="scbw"><div class="scb" id="scb">▶</div><div class="scov"><iframe id="scf" title="SoundCloud" allow="autoplay" src="${src}"></iframe></div></div><div class="sct" id="sct"><div class="scfill" id="scfill"></div></div><span class="sctm" id="sctm">…</span></div><div class="scby" id="scby">SoundCloud</div>`;
+  let ready = false, dur = 0;
+  const guard = setTimeout(() => { if (!ready) own(); }, 12000);   // SoundCloud did not answer: its own player instead
   scApi().then(() => {
     if (!$('scf')) return;
-    const W = window.SC.Widget, w = W($("scf"));
-    const setBtn = () => { if ($('scb')) $('scb').textContent = playing ? '❚❚' : '▶'; };
+    const W = window.SC.Widget, w = W($('scf'));
+    const setBtn = on => { if ($('scb')) $('scb').textContent = on ? '❚❚' : '▶'; };
     w.bind(W.Events.READY, () => {
+      ready = true; clearTimeout(guard);
       w.getDuration(d => { dur = d; if ($('sctm')) $('sctm').textContent = fmt(d); });
       w.getCurrentSound(c => { if (c && c.user && $('scby')) $('scby').textContent = 'SoundCloud · ' + c.user.username; });
     });
-    w.bind(W.Events.PLAY, () => { played = true; playing = true; clearTimeout(guard); setBtn(); });
-    w.bind(W.Events.PAUSE, () => { playing = false; setBtn(); });
-    w.bind(W.Events.FINISH, () => { playing = false; setBtn(); });
+    w.bind(W.Events.PLAY, () => setBtn(true));
+    w.bind(W.Events.PAUSE, () => setBtn(false));
+    w.bind(W.Events.FINISH, () => setBtn(false));
     w.bind(W.Events.PLAY_PROGRESS, e => {
       if ($('scfill')) $('scfill').style.width = (e.relativePosition * 100) + '%';
       if ($('sctm')) $('sctm').textContent = fmt(e.currentPosition) + (dur ? ' / ' + fmt(dur) : '');
     });
-    $('scb').onclick = () => {
-      if (playing) { w.pause(); return; }
-      w.play(); const was = played; played = false;
-      setTimeout(() => { if (!played) { if (was) played = true; own(); } }, 2500);   // the phone refused to play from our button: SoundCloud's own player
-    };
     const seek = ev => { if (!dur) return; const r = $('sct').getBoundingClientRect(); const x = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)); w.seekTo(x * dur); $('scfill').style.width = (x * 100) + '%'; };
     $('sct').onpointerdown = ev => { seek(ev); $('sct').setPointerCapture(ev.pointerId); $('sct').onpointermove = seek; };
     $('sct').onpointerup = $('sct').onpointercancel = () => { $('sct').onpointermove = null; };
