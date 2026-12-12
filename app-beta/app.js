@@ -294,9 +294,12 @@ function vHymn(n) {
 }
 // BETA test (Dec 2026): SoundCloud player for hymns that have an uploader's link. Later the links come from the Keys sheet.
 const LS = window.LISTEN || { 968: 'https://on.soundcloud.com/3hPlvOPtHxFEhXTMOQ' };   // 11 Dec: the live links + the small (20px) player to try
+const SCBTN = `<button class="scplay" id="scp">▶ اسمع الترنيمة</button><div class="scnote" id="scn"></div>`;
+// 12 Dec: online, the player shape shows at once (no yellow button first); the SoundCloud part is filled in by scBind
+function scUI(src, pre) { return `<div class="scx" dir="ltr"><div class="scbw"><div class="scb" id="scb">▶</div><div class="scov"><iframe id="scf" title="SoundCloud" allow="autoplay" ${src ? `src="${src}"` : ''}></iframe></div></div><div class="sct${pre ? ' scpre' : ''}" id="sct"><div class="scfill" id="scfill"></div><span class="sclb">اسمع الترنيمة</span></div><span class="sctm" id="sctm">…</span></div><div class="scby" id="scby">SoundCloud</div>`; }
 function scCard(n) {
   if (!LS[n]) return '';
-  return `<div class="card scc" id="scc"><button class="scplay" id="scp">▶ اسمع الترنيمة</button><div class="scnote" id="scn"></div></div>`;
+  return `<div class="card scc" id="scc">${navigator.onLine ? scUI('', true) : SCBTN}</div>`;
 }
 async function scSrc(u, auto) {
   let src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(u);
@@ -310,21 +313,17 @@ async function scSrc(u, auto) {
   return U.href;
 }
 function scBind(n) {
-  if (!LS[n] || !$('scp')) return;
-  const box = $('scc'), btn = box.innerHTML;
+  if (!LS[n] || !$('scc')) return;
+  const box = $('scc');
   const tap = async () => {
     if (!navigator.onLine) { $('scn').textContent = 'محتاج نت عشان تسمع الترنيمة.'; return; }
     $('scn').textContent = 'بيحمّل…'; scPlay(await scSrc(LS[n], true), null);
   };
-  $('scp').onclick = tap;
-  // 12 Dec: online, the player gets ready by itself a second after the page opens, so ONE tap on «اسمع الترنيمة» plays
+  const back = () => { if ($('scc') === box) { box.innerHTML = SCBTN; $('scp').onclick = tap; } };   // SoundCloud did not answer: the yellow button
+  if (!$('scf')) { $('scp').onclick = tap; return; }   // offline when the page opened
+  // online: the player is already drawn; load SoundCloud's part now, so ONE tap on ▶ plays
   // (on iPhone the sound only starts from a tap inside SoundCloud's own, already-loaded player)
-  if (navigator.onLine) setTimeout(async () => {
-    if ($('scc') !== box || !$('scp')) return;
-    const src = await scSrc(LS[n], false);
-    if ($('scc') !== box || !$('scp')) return;
-    scPlay(src, () => { if ($('scc') === box) { box.innerHTML = btn; $('scp').onclick = tap; } });
-  }, 900);
+  scSrc(LS[n], false).then(src => { if ($('scc') === box) scPlay(src, back); }).catch(back);
 }
 // 11 Dec: our own player (play/pause + a full-width timeline + «SoundCloud · uploader» under it) driving a hidden SoundCloud player through
 // SoundCloud's Widget API. If anything does not answer (API not loaded, phone blocks the sound), SoundCloud's own small player shows instead.
@@ -338,7 +337,7 @@ function scPlay(src, pre) {   // pre = got ready by itself (not started): back t
   const box = $('scc'); if (!box) return;
   const own = () => { if ($('scc') === box) box.innerHTML = `<div class="scw"><iframe class="scf" title="SoundCloud" allow="autoplay" src="${src}"></iframe></div>`; };   // SoundCloud's small player (fallback)
   const fmt = ms => { const t = Math.max(0, Math.round(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
-  box.innerHTML = `<div class="scx" dir="ltr"><div class="scbw"><div class="scb" id="scb">▶</div><div class="scov"><iframe id="scf" title="SoundCloud" allow="autoplay" src="${src}"></iframe></div></div><div class="sct${pre ? ' scpre' : ''}" id="sct"><div class="scfill" id="scfill"></div><span class="sclb">اسمع الترنيمة</span></div><span class="sctm" id="sctm">…</span></div><div class="scby" id="scby">SoundCloud</div>`;
+  box.innerHTML = scUI(src, pre);
   let ready = false, dur = 0;
   const guard = setTimeout(() => { if (!ready) (pre || own)(); }, 12000);   // SoundCloud did not answer: its own player instead
   scApi().then(() => {
