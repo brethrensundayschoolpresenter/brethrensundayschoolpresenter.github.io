@@ -1,6 +1,6 @@
 // ترانيم مدارس الأحد — offline: app files network-first (so fixes arrive), hymn/Bible data cache-first
 // (new hymn data is written into the 'ssw-data' cache by app.js after checking content.json on GitHub)
-const SHELL = 'ssw-shell-v167';
+const SHELL = 'ssw-shell-v168';
 let savedUntil = 0;   // page opened from the saved copy: its files too, for a few seconds
 const FILES = ['./', 'index.html', 'app.js', 'sync.js', 'engine.js', 'books.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', '../fonts/BalooBhaijaan2-VF-2.ttf', '../fonts/NotoNaskh.ttf', 'data/keys.js', 'data/listen.js'];   // keys.js = approved Keys, network-first like the app files so every publish arrives at once
 const MUST = ['./', 'index.html', 'app.js', 'engine.js', 'books.js'];
