@@ -93,7 +93,7 @@ const THEME = {
 IC.moon = '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
 IC.sun = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>';
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (THEME.get() === 'auto') THEME.apply(); }); } catch (e) {}
-function homeBar(sub) { bar(`<img src="icon-192.png" alt=""><div class="brand">ترانيم مدارس الأحد<small>${sub || 'Brethren Sunday School Presenter'}</small></div><span class="sp"></span><button class="ib" id="thm" aria-label="فاتح / غامق">${THEME.dark() ? IC.sun : IC.moon}</button><a class="ib" href="#/about" aria-label="عن البرنامج">${IC.info}</a>`); $('thm').onclick = () => THEME.set(THEME.dark() ? 'light' : 'dark'); }
+function homeBar(sub) { bar(`<img src="icon-192.png" alt=""><div class="brand">ترانيم مدارس الأحد<small>${sub || 'Brethren Sunday School Presenter'}</small></div><span class="sp"></span><button class="ib" id="thm" aria-label="فاتح / غامق">${THEME.dark() ? IC.sun : IC.moon}</button><a class="ib" href="#/help" aria-label="إزاي أعمل" style="font-weight:700;font-size:21px;color:var(--ink);text-decoration:none;margin-inline-end:6px">؟</a><a class="ib" href="#/about" aria-label="عن البرنامج">${IC.info}</a>`); $('thm').onclick = () => THEME.set(THEME.dark() ? 'light' : 'dark'); }
 function backBar(label, extra, y) { bar(`<button class="back${y ? ' y' : ''}" id="bk">${IC.back}<span>${esc(label)}</span></button><span class="sp"></span>${extra || ''}`); $('bk').onclick = goBack; }
 function goBack() { if (history.length > 1 && NAV.depth > 0) history.back(); else location.hash = '#/'; }
 function showSearch(on, ph) { $('sbox').style.display = on ? '' : 'none'; if (ph) $('q').placeholder = ph; }
@@ -1132,6 +1132,7 @@ function route() {
   else if (p[0] === 'fav') { NAV.tab = 'fav'; vFav(); }
   else if (p[0] === 'f') { NAV.tab = 'forsa'; NAV.from = null; if (p[1]) vForsa(p[1]); else vForsaList(); }
   else if (p[0] === 'about') vAbout();
+  else if (p[0] === 'help') { if (window.vHelp) vHelp(p[1]); else addEventListener('load', () => vHelp(p[1]), { once: true }); }
   else vHymns();
   azSetup();
   const mn = $('main'); mn.classList.remove('anim'); void mn.offsetWidth; mn.classList.add('anim');
