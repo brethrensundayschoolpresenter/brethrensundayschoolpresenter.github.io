@@ -944,7 +944,7 @@ function hymnPicker(f) {
       + (!nums.length ? `<div class="empty" style="padding:20px">${q ? 'مالقيتش ترنيمة بالكلام ده' : 'اكتب اسم الترنيمة أو كلمة منها'}</div>` : '');
     $('pl').querySelectorAll('[data-n]').forEach(b => b.onclick = () => { const n = +b.dataset.n; if (has(n)) return; addItem(f, { t: 'h', n, note: '' }); b.querySelector('.ok').textContent = '✓ اتضافت'; });
   };
-  let t; $('pq').oninput = () => { clearTimeout(t); t = setTimeout(draw, 150); };
+  let t; $('pq').oninput = () => { clearTimeout(t); t = setTimeout(() => { draw(); const si = s.querySelector('.sheet-in'); if (si) si.scrollTop = 0; }, 150); };
   draw(); setTimeout(() => $('pq').focus(), 250);
   const obs = new MutationObserver(() => { if (!$('sheet')) { obs.disconnect(); if (location.hash === '#/f/' + f.id) vForsa(f.id); } });
   obs.observe(document.body, { childList: true });
