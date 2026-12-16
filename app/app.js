@@ -130,12 +130,12 @@ function pendingNotes() {
 // popup after an update (opens by itself, once):
 //  new hymns -> «ترنيمة جديدة اتضافت» + the names (tap = open it); only fixes -> «الترانيم اتحدّثت» + the notes
 // «البرنامج اتحدّث»: bump APPV + APP_NEWS when the web app itself gets something new
-const APPV = 12;   // 12 = «اسمع الترنيمة» (SoundCloud links, Dec 2026)
+const APPV = 13;   // 13 = desktop 1.1 out («update the church computer» box + write the hymns by hand in «فرصي»), Dec 2026
 const LISTEN_NEWS = '<div class="upd-k">دلوقتي تقدر تسمع الترنيمة وانت بتحضّر.<br>افتحها ودوس «▶ اسمع الترنيمة».<br>موجودة في حوالي ٥٧٠ ترنيمة، وهنكمّل الباقي بنعمة الرب.<br>لو لقيت حاجة مش مظبوطة قولنا.</div>';
 // 11 = desktop 1.0.22 out («update the church computer» box) + smarter search (Dec 2026)
-const APP_NEWS = ['البحث بقى أشطر: لو غلطت في حرف وانت بتكتب اسم الترنيمة، هيلاقيها برضه.'];
+const APP_NEWS = ['على الكمبيوتر: في «فرصي» دوس «افتحها هنا» واكتب أسماء الترانيم ورا بعض، كل ترنيمة في سطر، والبرنامج يعملها فرصة بالترتيب في ثانية.'];
 const APP_LINK = null;
-const APP_PC = '<div class="upd-k upd-pc"><b>لو بتعرض الترانيم على كمبيوتر الكنيسة</b>حدّث البرنامج هناك: افتحه وهو على النت، ودوس «نسخة جديدة – نزّلها».<br>النسخة الجديدة فيها بحث أشطر، و«فرصي» أسهل، وتقدر تفتح فيها الفرصة اللي حضّرتها على الموبايل.</div>';
+const APP_PC = '<div class="upd-k upd-pc"><b>لو بتعرض الترانيم على كمبيوتر الكنيسة</b>نزلت نسخة جديدة للكمبيوتر (١.١). على الويندوز بتتحدّث لوحدها وهو على النت، وعلى الماك افتح البرنامج ودوس «نسخة جديدة – نزّلها».</div>';
 // one-time reminder: shown once, only until REMIND.until (phone clock); after that nobody gets it, even if they missed it
 const REMIND = { id: 'pc-update-2026-12-03', until: '2026-12-04T00:00:00+02:00',
   html: 'اللي بيستخدموا البرنامج على الكمبيوتر في مدرسة الأحد، ياريت يعملوا تحديث قبل مدرسة الأحد بكرة. التحديث ده فيه تصليحات في ترانيم كتير (الكلام وترتيب السلايدز)، عشان تعرض من غير ما يقابلك أي غلط.<br><br>افتح البرنامج وهو متوصل بالنت، هتظهر لك «نسخة جديدة»، دوس عليها وهو هيكمل لوحده ومش هياخد وقت.' };
@@ -159,7 +159,7 @@ function newHymnsHTML() {
   const rem = remindDue();
   if (!nw.length && !notes.length && !app.length && !nk.length && !rem) return '';
   const remOnly = rem && !nw.length && !notes.length && !app.length && !nk.length;
-  const title = remOnly ? 'بنفكّركم' : app.length && APPV === 12 ? 'جديد: اسمع الترنيمة' : nw.length ? (nw.length > 1 ? 'ترانيم جديدة اتضافت' : 'ترنيمة جديدة اتضافت') : app.length ? 'البرنامج اتحدّث' : notes.length ? 'الترانيم اتحدّثت' : 'Keys جديدة اتضافت';
+  const title = remOnly ? 'بنفكّركم' : app.length && APPV === 12 ? 'جديد: اسمع الترنيمة' : app.length && APPV === 13 ? 'نسخة جديدة للكمبيوتر' : nw.length ? (nw.length > 1 ? 'ترانيم جديدة اتضافت' : 'ترنيمة جديدة اتضافت') : app.length ? 'البرنامج اتحدّث' : notes.length ? 'الترانيم اتحدّثت' : 'Keys جديدة اتضافت';
   return `<div class="upd-card"><div class="upd-ic"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="#111" d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/><path fill="#111" d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg></div><h3>${title}</h3>`
     + (rem ? `<div class="upd-k upd-pc">${remOnly ? '' : '<b>رجاء محبة</b>'}${REMIND.html}</div>` : '')
     + nw.map(h => `<a class="upd-h" href="#/h/${h.num}" onclick="closeNews()">«${esc(h.title)}» <span>افتحها ‹</span></a>`).join('')
