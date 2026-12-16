@@ -16,7 +16,8 @@
 .hlp-i b{display:block;font-size:calc(var(--fs) - 1px)}
 .hlp-i small{display:block;color:var(--mut);font-size:15px;line-height:1.5}
 .hlp-i .nw{font-size:12px;font-weight:700;background:#ffff00;color:#111;border-radius:8px;padding:1px 8px;margin-inline-start:6px;vertical-align:middle}
-.hlp-i.go b::after{content:' ‹';color:var(--link)}
+.hlp-i.y{background:#ffff00;border:2px solid #111;color:#111}.hlp-i.y small{color:#111}
+.gdp{border:2px solid var(--ink,#111);border-radius:20px;background:var(--panel);color:var(--txt);font:inherit;font-size:14px;font-weight:700;padding:4px 12px;margin:0 0 10px;display:block;margin-inline-start:auto}
 .hlp-tour{display:block;width:100%;min-height:52px;border-radius:14px;border:2px solid #111;background:#ffff00;color:#111;font:inherit;font-size:18px;font-weight:700;margin:4px 0 14px}
 `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -60,7 +61,7 @@
       <div class="gt">${s.sel && !el ? 'الزرار ده مش ظاهر دلوقتي' : esc(s.t)}</div>${s.x ? `<div class="gx">${esc(s.x)}</div>` : ''}
       <div class="gbt">${s.btn ? `<button class="gy" id="gdB">${esc(s.btn)}</button>` : ''}${needNext ? `<button class="${s.btn ? '' : 'gy'}" id="gdN"${s.wait === 'input' && el && !String(el.value || '').trim() ? ' disabled style="opacity:.45"' : ''}>${last ? 'خلصت' : 'التالي'}</button>` : ''}<button class="gq" id="gdQ">خروج</button></div></div>`;
     document.body.appendChild(d);
-    const nxt = () => { if (G.flow !== fl) return; G.i++; show(); };
+    const nxt = () => { if (G.flow !== fl) return; if (s.onNext) s.onNext(el); G.i++; show(); };
     d.querySelector('#gdQ').onclick = () => end(false);
     if (d.querySelector('#gdN')) d.querySelector('#gdN').onclick = nxt;
     if (s.btn) d.querySelector('#gdB').onclick = () => { s.act(el); };
@@ -79,84 +80,37 @@
   const dropTrial = done => { if (!trial.id) return; const id = trial.id; trial.id = null; const f = FR.find(x => x.id === id); if (!f) return; FR = FR.filter(x => x.id !== id); saveFR(); if (location.hash === '#/f/' + id) location.hash = '#/f'; else if (location.hash === '#/f') vForsaList(); toast('فرصة التجربة اتمسحت'); };
   const markNew = () => setTimeout(() => { if (FR[0]) trial.id = FR[0].id; }, 200);
 
-  const WA_SAMPLE = 'فرصة الأحد\n١- يسوع المن اللي بيشبع\n٢- زيك مافيش يا يسوع\n٣- أنا دلوقتي سني\nيوحنا 3: 16';
-  const PAPER_SAMPLE = 'يسوع المن\nزيك مافيش\nانا دلوقتي سني\nيو 3 16';
   const importSteps = (name, txt, x, sample) => ({
-    name, onStart: () => { trial.id = null; trial.sample = false; }, onEnd: dropTrial, steps: [
+    name, onStart: () => { trial.id = null; trial.sample = false; trial.n0 = FR.length; },
+    onEnd: done => { if (done && trial.sample && FR.length > trial.n0 && FR[0]) { trial.id = FR[0].id; setTimeout(() => { dropTrial(); }, 900); } },
+    steps: [
       { go: '#/f', sel: '#imf', t: 'دوس «حطها هنا»' },
-      { sel: '#imT', wait: 'input', t: txt, x, btn: 'جرّب بمثال', act: el => { trial.sample = true; setVal(el, sample); } },
-      { sel: '#imGo', t: 'دوس «افتحها»', x: 'البرنامج هيدوّر على كل سطر ويلاقي الترنيمة أو الشاهد.' },
-      { sel: '#imR .imrows', wait: 'next', t: 'ده اللي البرنامج لقاه', x: 'كل سطر كتبته وقدامه الترنيمة اللي لقاها. لو واحدة مش هي، دوس «غيّر» واختار الصح.' },
-      { sel: '#imOk', t: 'دوس «ضيفها لفرصي»', x: 'وتقدر قبلها تكتب اسم الفرصة والتاريخ والمكان.' },
-      { run: () => { if (trial.sample) markNew(); }, t: 'الفرصة بقت في «فرصي»', x: 'تقدر تفتحها وقت الاجتماع، وتزوّد أو تشيل أو ترتّب. ولو كانت تجربة بالمثال، هتتمسح لوحدها لما تدوس «خلصت».' }
+      { sel: '#imT', wait: 'input', t: txt, x, btn: 'جرّب بمثال', act: el => { trial.sample = true; setVal(el, sample); }, onNext: () => { const b = document.getElementById('imGo'); if (b) b.click(); } },
+      { sel: '#imOk', t: 'دوس «ضيفها لفرصي»', x: 'لو ترنيمة مش هي، دوس «غيّر» جنبها. وكده الفرصة جاهزة في «فرصي».' }
     ]
   });
 
+  const WA_SAMPLE = 'فرصة الأحد\n١- يسوع المن اللي بيشبع\n٢- زيك مافيش يا يسوع\n٣- أنا دلوقتي سني\nيوحنا 3: 16';
+  const PAPER_SAMPLE = 'زيك مافيش\nربي ساعدني أكون شبهك\nانا دلوقتي سني\nيو 3 16';
+
   const FLOWS = {
-    search: { name: 'ألاقي ترنيمة', steps: [
-      { go: '#/', sel: '#q', wait: 'input', t: 'اكتب هنا اسم الترنيمة أو أي كلمة منها', x: 'حتى لو مش فاكر الاسم بالظبط أو كتبته بغلط، البرنامج هيلاقيها.', btn: 'جرّب بمثال', act: el => setVal(el, 'ربي ساعدني أكون شبهك') },
-      { sel: '#main a.it[href^="#/h/"]', t: 'دوس على الترنيمة' },
-      { sel: '#lyrT', wait: 'next', t: 'كبّر أو صغّر الخط من هنا' },
-      { t: 'وتحت الكلام', x: 'فكرة الترنيمة والآيات اللي كلامها مأخوذ منها وقصة مناسبة ليها، وزرار «ضيفها لفرصة».' }
-    ] },
-    listen: { name: 'اسمع الترنيمة والـKey', steps: [
-      { go: '#/h/438', sel: '.keyl', wait: 'next', t: 'ده الـKey بتاع الترنيمة', x: 'والـTranspose للعازف لو موجود.' },
-      { sel: '#sct', wait: 'next', t: 'من هنا تسمع الترنيمة وانت بتحضّر', x: 'موجودة في ترانيم كتير، ولما تدوس بتشتغل جوه البرنامج.' },
-      { t: 'في «المواضيع»', x: 'تقدر ترتّب ترانيم الموضوع حسب الـKey من الزرار اللي فوق.' }
-    ] },
-    topics: { name: 'المواضيع والقصص', steps: [
-      { go: '#/topics', sel: '#main a.it', t: 'اختار موضوع', x: 'الترانيم متقسمة مواضيع زي اللي بتدرّسه.' },
-      { t: 'دي ترانيم الموضوع ده', x: 'دوس على أي ترنيمة وتلاقي فكرتها والآيات وقصة مناسبة ليها.' }
-    ] },
-    bible: { name: 'الكتاب المقدس', steps: [
-      { go: '#/bible', sel: '#main [data-b]', t: 'اختار السفر' },
-      { sel: '#main [data-c]', t: 'اختار الأصحاح' },
-      { t: 'دوس على أي آية عشان تختارها', x: 'وبعدين «ضيف للفرصة» لو عايزها في فرصتك. وتقدر تدوّر على شاهد بكتابته زي «يو ٣ ١٦».' }
-    ] },
-    fwa: importSteps('حد بعتلي فرصة على واتساب', 'الزق الرسالة هنا زي ما وصلتك', 'انسخها كلها من واتساب من غير ما تعدّل فيها حاجة، ودوس جوه الخانة واختار «لصق» أو زرار «الصق».', WA_SAMPLE),
-    fpaper: importSteps('اكتب الترانيم بإيدك', 'اكتبهم كلهم هنا ورا بعض', 'كل ترنيمة في سطر: اسمها أو أي سطر منها، حتى لو مش متأكد من الكلام. والشاهد زي «يو ٣ ١٦». والبرنامج يلاقيهم كلهم مرة واحدة.', PAPER_SAMPLE),
-    ftopic: { name: 'ترانيم لموضوع الدرس', steps: [
-      { go: '#/h/438', sel: '#main .chips a.chip', t: 'دي المواضيع اللي الترنيمة دي فيها', x: 'دوس على الموضوع عشان تشوف باقي ترانيمه.' },
-      { sel: '#main a.it[href^="#/h/"]', t: 'دي كل ترانيم الموضوع', x: 'وتقدر توصل لنفس الصفحة دي من تاب «المواضيع» تحت. اختار ترنيمة.' },
-      { sel: '#adf', t: 'دوس «ضيفها لفرصة»', x: 'واختار الفرصة اللي تضيفها ليها، أو اعمل فرصة جديدة.' }
-    ] },
+    fpaper: importSteps('عندي أسماء الترانيم', 'اكتبهم كلهم هنا ورا بعض', 'كل ترنيمة في سطر: اسمها أو أي سطر منها، حتى لو مش متأكد. والشاهد زي «يو ٣ ١٦». وبعدين دوس «التالي».', PAPER_SAMPLE),
+    fwa: importSteps('حد بعتلي فرصة على واتساب', 'الزق الرسالة هنا زي ما وصلتك', 'انسخها كلها من واتساب من غير ما تعدّل فيها، ودوس جوه الخانة واختار «لصق». وبعدين دوس «التالي».', WA_SAMPLE),
     fsend: { name: 'أبعت فرصتي لحد', steps: [
-      { skip: () => !!FR.length, t: 'اعمل فرصة الأول', x: 'مافيش فرص عندك لسه. ارجع لـ«أعمل فرصة جديدة».' },
+      { skip: () => !!FR.length, t: 'اعمل فرصة الأول', x: 'مافيش فرص عندك لسه. ارجع لـ«عندي أسماء الترانيم».' },
       { skip: () => !FR.length, go: () => '#/f/' + fSort()[0].id, sel: '#fsh', wait: 'next', t: '«شير الفرصة كتابة»', x: 'بتبعتها رسالة واتساب للخادم التاني، ولما يحطها في «فرصي» عنده البرنامج يلاقي الترانيم لوحده.' },
       { skip: () => !FR.length, sel: '#fPC', wait: 'next', t: '«اعرضها على الكمبيوتر»', x: 'بتبعت ملف لنفسك واتساب، وتفتحه على كمبيوتر الكنيسة من «فرصي» هناك.' }
-    ] },
-    tour: { name: 'جولة سريعة', steps: [
-      { go: '#/', sel: '#q', wait: 'next', t: 'هنا تدوّر على أي ترنيمة' },
-      { sel: tab('topics'), wait: 'next', t: 'المواضيع', x: 'الترانيم متقسمة حسب موضوع الدرس.' },
-      { sel: tab('bible'), wait: 'next', t: 'الكتاب المقدس', x: 'تقرا وتختار الآيات وتضيفها للفرصة.' },
-      { sel: tab('forsa'), wait: 'next', t: 'فرصي', x: 'تحضّر فرصة الترانيم وتشيرها أو تعرضها على الكمبيوتر.' },
-      { sel: tab('fav'), wait: 'next', t: 'المفضلة', x: 'الترانيم اللي بتحبها في مكان واحد.' },
-      { sel: tab('sug'), wait: 'next', t: 'اقتراح', x: 'ابعت لنا غلطة أو ترنيمة ناقصة.' },
-      { t: 'وعايز تعرف تعمل حاجة معينة؟', x: 'ارجع لـ«إزاي أعمل…؟» واختار اللي محتاجه.' }
     ] }
   };
 
-  window.vHelp = function (sub) {
-    setTab(''); showSearch(false);
-    const it = (k, b, s, nw) => `<button class="hlp-i go" data-g="${k}"><b>${b}${nw ? '<span class="nw">جديد</span>' : ''}</b><small>${s}</small></button>`;
-    if (sub === 'forsa') {
-      backBar('إزاي أعمل…؟');
-      $('main').innerHTML = `<div class="ht"><span class="hl">فرصي</span></div><p style="margin:0 0 12px;color:var(--mut)">إنت عايز تعمل إيه؟ دوس على اللي يناسبك وهنوريك.</p>`
-        + `<button class="hlp-tour" data-g="fpaper" style="text-align:right;padding:10px 14px;min-height:auto"><b style="display:block">عندك أسماء الترانيم؟ اكتبهم بإيدك</b><small style="display:block;font-weight:500;font-size:15px">اكتبهم كلهم ورا بعض في رسالة واحدة، والبرنامج يلاقيهم كلهم وتبقى الفرصة جاهزة في ثانية</small></button>`
-        + it('fwa', 'حد بعتلي فرصة على واتساب', 'الزق الرسالة زي ما هي والبرنامج يلاقي الترانيم')
-        + it('ftopic', 'بتدوّر على ترانيم لموضوع الدرس؟', 'من الموضوع، أو من ترنيمة توصل لموضوعها وتضيف منه')
-        + it('fsend', 'أبعت فرصتي لحد', 'للخادم التاني أو لكمبيوتر الكنيسة');
-    } else {
-      backBar('رجوع');
-      $('main').innerHTML = `<div class="ht"><span class="hl">إزاي أعمل…؟</span></div><p style="margin:0 0 10px;color:var(--mut)">اختار اللي عايز تعمله، وهنوريك خطوة بخطوة جوه البرنامج نفسه.</p>
-        <button class="hlp-tour" data-g="tour">جولة سريعة في البرنامج</button>`
-        + it('search', 'ألاقي ترنيمة', 'حتى لو مش فاكر اسمها أو كتبتها غلط')
-        + `<button class="hlp-i go" data-sub="forsa"><b>فرصي<span class="nw">جديد</span></b><small>أكتب الترانيم وتبقى الفرصة جاهزة، أفتح فرصة اتبعتتلي، أبعتها</small></button>`
-        + it('bible', 'الكتاب المقدس', 'ألاقي آية وأضيفها للفرصة')
-        + it('listen', 'اسمع الترنيمة والـKey', 'أسمعها وأنا بحضّر وأعرف الـKey', 1)
-        + it('topics', 'المواضيع والقصص', 'ألاقي ترانيم لموضوع الدرس');
-    }
-    $('main').querySelectorAll('[data-g]').forEach(b => b.onclick = () => G.start(FLOWS[b.dataset.g]));
-    $('main').querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { location.hash = '#/help/' + b.dataset.sub; });
+  // the small «؟ إزاي أحضّر فرصتي» button inside «فرصي» opens these 3 choices
+  G.chooser = function () {
+    const it = (k, b, s, y) => `<button class="hlp-i${y ? ' y' : ''}" data-g="${k}"><b>${b}</b><small>${s}</small></button>`;
+    const sh = openSheet(`<h3>إزاي أحضّر فرصتي؟</h3>`
+      + it('fpaper', 'عندي أسماء الترانيم', 'اكتبهم كلهم ورا بعض في رسالة واحدة، والفرصة تبقى جاهزة في ثانية', 1)
+      + it('fwa', 'حد بعتلي فرصة على واتساب', 'الزق الرسالة زي ما هي')
+      + it('fsend', 'أبعت فرصتي لحد', 'للخادم التاني أو لكمبيوتر الكنيسة')
+      + `<div style="text-align:center;color:var(--mut);font-size:14px;margin-top:4px">٣ خطوات بس في كل واحدة</div>`);
+    sh.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { closeSheet(); G.start(FLOWS[b.dataset.g]); });
   };
 })();

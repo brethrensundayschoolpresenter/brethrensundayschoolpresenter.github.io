@@ -93,7 +93,7 @@ const THEME = {
 IC.moon = '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
 IC.sun = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>';
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (THEME.get() === 'auto') THEME.apply(); }); } catch (e) {}
-function homeBar(sub) { bar(`<img src="icon-192.png" alt=""><div class="brand">ترانيم مدارس الأحد<small>${sub || 'Brethren Sunday School Presenter'}</small></div><span class="sp"></span><button class="ib" id="thm" aria-label="فاتح / غامق">${THEME.dark() ? IC.sun : IC.moon}</button><a class="ib" href="#/help" aria-label="إزاي أعمل" style="font-weight:700;font-size:21px;color:var(--ink);text-decoration:none;margin-inline-end:6px">؟</a><a class="ib" href="#/about" aria-label="عن البرنامج">${IC.info}</a>`); $('thm').onclick = () => THEME.set(THEME.dark() ? 'light' : 'dark'); }
+function homeBar(sub) { bar(`<img src="icon-192.png" alt=""><div class="brand">ترانيم مدارس الأحد<small>${sub || 'Brethren Sunday School Presenter'}</small></div><span class="sp"></span><button class="ib" id="thm" aria-label="فاتح / غامق">${THEME.dark() ? IC.sun : IC.moon}</button><a class="ib" href="#/about" aria-label="عن البرنامج">${IC.info}</a>`); $('thm').onclick = () => THEME.set(THEME.dark() ? 'light' : 'dark'); }
 function backBar(label, extra, y) { bar(`<button class="back${y ? ' y' : ''}" id="bk">${IC.back}<span>${esc(label)}</span></button><span class="sp"></span>${extra || ''}`); $('bk').onclick = goBack; }
 function goBack() { if (history.length > 1 && NAV.depth > 0) history.back(); else location.hash = '#/'; }
 function showSearch(on, ph) { $('sbox').style.display = on ? '' : 'none'; if (ph) $('q').placeholder = ph; }
@@ -734,7 +734,7 @@ function vForsaList() {
   setTab('forsa'); homeBar('حضّر فرصتك: ترانيم وشواهد وملاحظات'); showSearch(false);
   const t = todayStr(), all = fSort(), up = all.filter(f => f.date >= t).reverse(), past = all.filter(f => f.date < t);
   const row = f => { const w = whenTxt(f.date); return swRow(`<a class="it fl" href="#/f/${f.id}"><div class="t">${esc(fName(f))}${w ? `<span class="badge">${w}</span>` : ''}</div><div class="s">${esc(fDate(f.date))}${f.place ? ' · ' + esc(f.place) : ''} · ${countTxt(f)}</div></a>`, [['dup', 'نسخة', f.id], ['del', 'امسح', f.id]]); };
-  $('main').innerHTML = `<button class="newf" id="nf">${ICF.plus.replace('<svg', '<svg style="width:22px;height:22px;stroke:#111;fill:none;stroke-width:2.6;stroke-linecap:round"')} فرصة جديدة</button><div class="impw"><b>فرصة اتبعتتلك أو كتبتها بإيدك؟</b><button class="impf" id="imf">حطها هنا</button><small>الزق رسالة الفرصة اللي اتبعتتلك، أو اكتب أسماء الترانيم والشواهد بإيدك، والبرنامج هيلاقيهم.</small></div>`
+  $('main').innerHTML = `<button class="gdp" id="gdp">؟ إزاي أحضّر فرصتي</button><button class="newf" id="nf">${ICF.plus.replace('<svg', '<svg style="width:22px;height:22px;stroke:#111;fill:none;stroke-width:2.6;stroke-linecap:round"')} فرصة جديدة</button><div class="impw"><b>فرصة اتبعتتلك أو كتبتها بإيدك؟</b><button class="impf" id="imf">حطها هنا</button><small>الزق رسالة الفرصة اللي اتبعتتلك، أو اكتب أسماء الترانيم والشواهد بإيدك، والبرنامج هيلاقيهم.</small></div>`
     + (FR.length ? '' : `<div class="hint">اعمل فرصة، وضيف ليها الترانيم والشواهد اللي هتستخدمها، واكتب ملاحظاتك. الفرص كلها بتفضل متسجلة هنا بتاريخها.</div>`)
     + (up.length ? `<div class="sec">الفرص الجاية</div>${up.map(row).join('')}` : '')
     + (past.length ? `<div class="sec">الفرص اللي فاتت</div>${past.map(row).join('')}` : '')
@@ -743,6 +743,7 @@ function vForsaList() {
       <div class="fbk-b">${FR.length ? '<button id="bkS">خد نسخة</button>' : ''}<button id="bkR">رجّع نسخة</button></div><input type="file" id="bkF" accept=".json,application/json,text/plain" hidden></div>`);   // signed in: the account keeps them, so no file backup box
   $('nf').onclick = () => { const f = newForsa(); location.hash = '#/f/' + f.id; };
   $('imf').onclick = importSheet;
+  $('gdp').onclick = () => { if (window.GUIDE) GUIDE.chooser(); };
   if ($('bkS')) $('bkS').onclick = backupForsas;
   if ($('bkR')) $('bkR').onclick = () => $('bkF').click();
   if ($('bkF')) $('bkF').onchange = () => { const f = $('bkF').files[0]; if (f) restoreForsas(f); };
@@ -1132,7 +1133,6 @@ function route() {
   else if (p[0] === 'fav') { NAV.tab = 'fav'; vFav(); }
   else if (p[0] === 'f') { NAV.tab = 'forsa'; NAV.from = null; if (p[1]) vForsa(p[1]); else vForsaList(); }
   else if (p[0] === 'about') vAbout();
-  else if (p[0] === 'help') { if (window.vHelp) vHelp(p[1]); else addEventListener('load', () => vHelp(p[1]), { once: true }); }
   else vHymns();
   azSetup();
   const mn = $('main'); mn.classList.remove('anim'); void mn.offsetWidth; mn.classList.add('anim');
