@@ -1100,7 +1100,7 @@ function verseSelect(b, c) {
     if (!sel.length) { if (el) el.remove(); return; }
     if (!el) { el = document.createElement('div'); el.className = 'vsel'; el.id = 'vsel'; document.body.appendChild(el); }
     const v = Math.min(...sel), v2 = Math.max(...sel);
-    el.innerHTML = `<span>${esc(refTxt({ b, c, v, v2 }))}</span><button id="vsA">+ ضيف للفرصة</button><button class="sh" id="vsS" aria-label="شير الآيات">${IC.share}</button><button class="x" id="vsX">×</button>`;
+    el.innerHTML = `<span>${esc(refTxt({ b, c, v, v2 }))}</span><button id="vsA">+ ضيف للفرصة</button><i class="vsep"></i><button class="sh" id="vsS" aria-label="شير الآيات">${IC.share}<span>شير</span></button><button class="x" id="vsX">×</button>`;
     $('vsA').onclick = () => { addToForsa({ t: 'v', b, c, v, v2, note: '' }, 'الشاهد'); clear(); };
     $('vsS').onclick = () => shareVerses(b, c, sel.slice().sort((x, y) => x - y));
     $('vsX').onclick = clear;
@@ -1119,7 +1119,7 @@ async function shareVerses(b, c, vs) {
   const txt = vs.map(i => { const el = $('v' + i); if (!el) return ''; const x = el.cloneNode(true); const n = x.querySelector('b'); if (n) n.remove(); return arD(i + 1) + ' ' + x.textContent.trim(); }).filter(Boolean).join('\n');
   const runs = []; vs.forEach(i => { const r = runs[runs.length - 1]; if (r && i === r[1] + 1) r[1] = i; else runs.push([i, i]); });
   const rf = ref(b, c, runs[0][0]) + (runs[0][1] > runs[0][0] ? '–' + arD(runs[0][1] + 1) : '') + runs.slice(1).map(r => '، ' + arD(r[0] + 1) + (r[1] > r[0] ? '–' + arD(r[1] + 1) : '')).join('');
-  const out = txt + '\n' + rf;
+  const out = txt + '\n(' + rf + ')';
   try { if (navigator.share) { await navigator.share({ text: out }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(out); toast('الآيات اتنسخت'); } catch (e) { toast('مش قادر أنسخ هنا'); }
 }
