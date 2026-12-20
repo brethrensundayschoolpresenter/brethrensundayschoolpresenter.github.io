@@ -1113,10 +1113,10 @@ function verseSelect(b, c) {
   });
 }
 addEventListener('hashchange', () => { const v = $('vsel'); if (v) v.remove(); closeSheet(); });
-// share the picked verses as text: the verses, then the reference (e.g. «يوحنا ٣: ١٦–١٧، ١٩») — no app line (Shady 20 Dec)
+// share the picked verses as text: each verse with its number before it, then the reference (e.g. «يوحنا ٣: ١٦–١٧، ١٩») — no app line (Shady 20 Dec)
 async function shareVerses(b, c, vs) {
   if (!vs.length) return;
-  const txt = vs.map(i => { const el = $('v' + i); if (!el) return ''; const x = el.cloneNode(true); const n = x.querySelector('b'); if (n) n.remove(); return x.textContent.trim(); }).filter(Boolean).join('\n');
+  const txt = vs.map(i => { const el = $('v' + i); if (!el) return ''; const x = el.cloneNode(true); const n = x.querySelector('b'); if (n) n.remove(); return arD(i + 1) + ' ' + x.textContent.trim(); }).filter(Boolean).join('\n');
   const runs = []; vs.forEach(i => { const r = runs[runs.length - 1]; if (r && i === r[1] + 1) r[1] = i; else runs.push([i, i]); });
   const rf = ref(b, c, runs[0][0]) + (runs[0][1] > runs[0][0] ? '–' + arD(runs[0][1] + 1) : '') + runs.slice(1).map(r => '، ' + arD(r[0] + 1) + (r[1] > r[0] ? '–' + arD(r[1] + 1) : '')).join('');
   const out = txt + '\n' + rf;
