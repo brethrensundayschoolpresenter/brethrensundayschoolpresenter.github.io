@@ -1,6 +1,7 @@
 // ترانيم مدارس الأحد — offline: app files network-first (so fixes arrive), hymn/Bible data cache-first
 // (new hymn data is written into the 'ssw-data' cache by app.js after checking content.json on GitHub)
-const SHELL = 'ssw-shell-v184';
+const SHELL = 'ssw-shell-v185';
+const KEEP = 'ssw-keep', KEEPF = ['data/keys.js', 'data/listen.js'];   // 25 Dec: last good Keys + listen links, kept apart from the shell so an app update can never leave the phone without them (weak internet in church opened the app with no Keys)
 let savedUntil = 0;   // page opened from the saved copy: its files too, for a few seconds
 const FILES = ['./', 'index.html', 'app.js', 'sync.js', 'engine.js', 'books.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', '../fonts/BalooBhaijaan2-VF-2.ttf', '../fonts/NotoNaskh.ttf', 'data/keys.js', 'data/listen.js'];   // keys.js = approved Keys, network-first like the app files so every publish arrives at once
 const MUST = ['./', 'index.html', 'app.js', 'engine.js', 'books.js'];
@@ -10,7 +11,13 @@ self.addEventListener('install', e => {
     // 28 Nov: only the files the app cannot open without must all arrive; the rest (fonts, icons, keys) are saved one by one,
     // so one file that fails no longer leaves the phone with no offline copy at all
     const s = await caches.open(SHELL); await s.addAll(MUST);
-    for (const f of FILES) if (!MUST.includes(f)) { try { await s.add(f); } catch (x) {} }
+    for (const f of FILES) if (!MUST.includes(f) && !KEEPF.includes(f)) { try { await s.add(f); } catch (x) {} }
+    const k = await caches.open(KEEP);
+    for (const f of KEEPF) {
+      const u = new URL(f, self.registration.scope).href;
+      try { const r = await fetch(u, { cache: 'no-cache', credentials: 'same-origin' }); if (r.ok) { await s.put(u, r.clone()); await k.put(u, r); continue; } } catch (x) {}
+      try { if (!(await k.match(u))) { const old = await caches.match(u, { ignoreSearch: true }); if (old) await k.put(u, old); } } catch (x) {}   // no internet now: keep the copy the old version had
+    }
     const d = await caches.open('ssw-data');
     for (const f of DATA) { const u = new URL(f, self.registration.scope).href; if (!(await d.match(u))) { try { await d.add(u); } catch (x) {} } }
     self.skipWaiting();
@@ -41,7 +48,13 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     const saved = async () => (await caches.match(e.request, { ignoreSearch: true })) || (await caches.match('index.html'));
     const net = fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' })
-      .then(async r => { if (r.ok) await (await caches.open(SHELL)).put(e.request, r.clone()); return r; });
+      .then(async r => {
+        if (r.ok) {
+          await (await caches.open(SHELL)).put(e.request, r.clone());
+          if (/\/app\/data\/(keys|listen)\.js$/.test(u.pathname)) { try { await (await caches.open(KEEP)).put(u.origin + u.pathname, r.clone()); } catch (x) {} }
+        }
+        return r;
+      });
     e.waitUntil(net.catch(() => {}));
     if (!nav && Date.now() < savedUntil) { const c = await caches.match(e.request, { ignoreSearch: true }); if (c) return c; }
     let slow = false;
